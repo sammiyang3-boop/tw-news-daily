@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台灣即時時事與社群熱門儀表板</title>
+    <title>台灣即時焦點 ＆ Threads 社群熱門儀表板</title>
     <style>
         :root {
             --bg: #f8fafc;
@@ -12,19 +12,21 @@
             --text-sub: #64748b;
             --border: #e2e8f0;
             --primary: #2563eb;
-            --accent: #e11d48;
-            --indigo: #4f46e5;
+            --accent: #ef4444;
+            --threads: #000000;
+            --threads-badge: #111827;
         }
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #090d16;
-                --surface: #131c2e;
+                --bg: #0b0f19;
+                --surface: #172033;
                 --text: #f8fafc;
                 --text-sub: #94a3b8;
-                --border: #1e293b;
+                --border: #23304a;
                 --primary: #3b82f6;
-                --accent: #fb7185;
-                --indigo: #818cf8;
+                --accent: #f87171;
+                --threads: #ffffff;
+                --threads-badge: #374151;
             }
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,9 +35,9 @@
             background: var(--bg);
             color: var(--text);
             padding: 1.5rem;
-            line-height: 1.5;
+            line-height: 1.6;
         }
-        .container { max-width: 1280px; margin: 0 auto; }
+        .container { max-width: 1200px; margin: 0 auto; }
         header {
             display: flex;
             justify-content: space-between;
@@ -51,25 +53,25 @@
         .main-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.75rem;
+            gap: 2rem;
         }
-        @media (max-width: 900px) {
+        @media (max-width: 880px) {
             .main-grid { grid-template-columns: 1fr; }
         }
         .column { display: flex; flex-direction: column; gap: 1.75rem; }
         .section-header {
-            font-size: 1.15rem;
+            font-size: 1.2rem;
             font-weight: 700;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.9rem;
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.5rem;
         }
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0.9rem;
+            border-radius: 12px;
+            padding: 0.95rem;
             margin-bottom: 0.75rem;
         }
         .card-header {
@@ -82,10 +84,10 @@
             color: #fff;
             font-size: 0.75rem;
             font-weight: bold;
-            padding: 1px 7px;
+            padding: 2px 8px;
             border-radius: 12px;
         }
-        .card-title { font-weight: 700; font-size: 1rem; }
+        .card-title { font-weight: 700; font-size: 1.05rem; }
         .traffic-tag {
             margin-left: auto;
             color: var(--accent);
@@ -93,8 +95,8 @@
             font-weight: 600;
         }
         .sub-news {
-            margin-top: 0.45rem;
-            padding-top: 0.45rem;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
             border-top: 1px dashed var(--border);
             font-size: 0.85rem;
             display: flex;
@@ -104,15 +106,20 @@
         .list-item {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 0.8rem;
-            margin-bottom: 0.65rem;
+            border-radius: 10px;
+            padding: 0.9rem;
+            margin-bottom: 0.75rem;
+            transition: transform 0.1s ease;
+        }
+        .list-item:hover {
+            border-color: var(--primary);
         }
         .main-link {
             color: var(--text);
             text-decoration: none;
             font-size: 0.95rem;
             font-weight: 500;
+            display: block;
         }
         .main-link:hover, .sub-news a:hover {
             color: var(--primary);
@@ -123,27 +130,30 @@
             text-decoration: none;
         }
         .meta-row {
-            margin-top: 0.4rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.8rem;
-        }
-        .social-row {
+            margin-top: 0.45rem;
             display: flex;
             align-items: center;
             gap: 0.6rem;
+            font-size: 0.8rem;
         }
+        .thread-card {
+            border-left: 3px solid var(--threads);
+        }
+        .thread-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .thread-icon { font-size: 1.1rem; }
         .badge {
             font-size: 0.7rem;
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 4px;
             font-weight: 600;
             white-space: nowrap;
         }
-        .badge-blue { background: rgba(37, 99, 235, 0.15); color: var(--primary); }
-        .badge-accent { background: rgba(225, 29, 72, 0.15); color: var(--accent); }
-        .badge-indigo { background: rgba(79, 70, 229, 0.15); color: var(--indigo); }
+        .badge-blue { background: rgba(37, 99, 235, 0.12); color: var(--primary); }
+        .badge-threads { background: var(--threads-badge); color: #fff; }
         .badge-gray { background: var(--border); color: var(--text-sub); }
         .meta-text { color: var(--text-sub); font-size: 0.75rem; }
     </style>
@@ -152,39 +162,89 @@
     <div class="container">
         <header>
             <div>
-                <h1>🇹🇼 台灣即時熱門話題 ＆ 社群輿論儀表板</h1>
-                <p class="updated-tag">整合 Google 趨勢、焦點頭條、PTT 鄉民熱議與 Dcard 話題榜</p>
+                <h1>🇹🇼 台灣焦點要聞 ＆ Threads 爆款話題儀表板</h1>
+                <p class="updated-tag">零外部套件依賴・自動彙整搜尋暴增詞、頭條焦點與脆友即時討論</p>
             </div>
-            <div class="updated-tag">🕒 最後自動同步：<strong>2026-12-17 16:22:09</strong> (UTC+8)</div>
+            <div class="updated-tag">🕒 自動同步時間：<strong>2026-12-17 17:02:25</strong> (UTC+8)</div>
         </header>
 
         <div class="main-grid">
-            <!-- 左欄：官方搜尋趨勢與權威新聞 -->
+            <!-- 左欄：官方搜尋趨勢與權威頭條 -->
             <div class="column">
                 <section>
-                    <div class="section-header">🔥 搜尋暴增關鍵字 (Google Trends)</div>
+                    <div class="section-header">🔥 今日搜尋暴增關鍵字 (Google Trends)</div>
                     
-        <div class="card card-compact">
+        <div class="card">
             <div class="card-header">
                 <span class="rank-num">#1</span>
-                <span class="card-title">中央銀行</span>
+                <span class="card-title">被動元件</span>
+                <span class="traffic-tag">🔥 200+</span>
+            </div>
+            
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-num">#2</span>
+                <span class="card-title">ตรวจหวย</span>
+                <span class="traffic-tag">🔥 500+</span>
+            </div>
+            
+            <div class="sub-news">
+                <a href="https://today.line.me/th/v3/article/XYmnyQ9?view=topic&referral=number" target="_blank" rel="noopener noreferrer">📌 ผลรางวัลสลากกินแบ่งรัฐบาลงวดประจำวันที่ 16 ธันวาคม 2569 | THE ROOM 44 CHANNEL</a>
+                <span class="badge badge-gray">LINE TODAY</span>
+            </div>
+            
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-num">#3</span>
+                <span class="card-title">台灣升息公布時間</span>
                 <span class="traffic-tag">🔥 100+</span>
             </div>
             
         </div>
         
-        <div class="card card-compact">
+        <div class="card">
             <div class="card-header">
-                <span class="rank-num">#2</span>
-                <span class="card-title">趙建銘</span>
-                <span class="traffic-tag">🔥 500+</span>
+                <span class="rank-num">#4</span>
+                <span class="card-title">央行會議</span>
+                <span class="traffic-tag">🔥 100+</span>
             </div>
             
         </div>
         
-        <div class="card card-compact">
+        <div class="card">
             <div class="card-header">
-                <span class="rank-num">#3</span>
+                <span class="rank-num">#5</span>
+                <span class="card-title">趙偉逸</span>
+                <span class="traffic-tag">🔥 100+</span>
+            </div>
+            
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-num">#6</span>
+                <span class="card-title">中央銀行</span>
+                <span class="traffic-tag">🔥 200+</span>
+            </div>
+            
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-num">#7</span>
+                <span class="card-title">趙建銘</span>
+                <span class="traffic-tag">🔥 1000+</span>
+            </div>
+            
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-num">#8</span>
                 <span class="card-title">日經平均指數</span>
                 <span class="traffic-tag">🔥 200+</span>
             </div>
@@ -196,62 +256,30 @@
             
         </div>
         
-        <div class="card card-compact">
+        <div class="card">
             <div class="card-header">
-                <span class="rank-num">#4</span>
-                <span class="card-title">請告訴我賴清德在國防大學演說時遭學員笑聲打斷,以及他點名校長唐華重視軍紀但要求不處罰的最新消息。</span>
-                <span class="traffic-tag">🔥 5000+</span>
-            </div>
-            
-            <div class="sub-news">
-                <a href="https://tw.news.yahoo.com/%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%A8%B1%E6%8C%BA%E5%9C%8B%E8%BB%8D%E8%A2%AB%E8%A8%95%E7%AC%91-%E8%A6%81%E4%B8%8A%E5%B0%87%E6%87%B2%E8%99%95%E8%A8%95%E7%AC%91%E5%AE%98%E5%85%B5-061619640.html" target="_blank" rel="noopener noreferrer">📌 賴清德稱挺國軍被訕笑！要上將懲處訕笑官兵</a>
-                <span class="badge badge-gray">Yahoo新聞</span>
-            </div>
-            
-        </div>
-        
-        <div class="card card-compact">
-            <div class="card-header">
-                <span class="rank-num">#5</span>
+                <span class="rank-num">#9</span>
                 <span class="card-title">張雅琳</span>
                 <span class="traffic-tag">🔥 100+</span>
             </div>
             
             <div class="sub-news">
-                <a href="https://news.ltn.com.tw/news/life/breakingnews/5674720" target="_blank" rel="noopener noreferrer">📌 太扯！銅鑼燒昨被沈伯洋吃過 老闆今準備100個10分鐘秒殺</a>
-                <span class="badge badge-gray">自由時報</span>
+                <a href="https://www.cna.com.tw/news/aipl/202612170156.aspx" target="_blank" rel="noopener noreferrer">📌 兒少權法修法延宕逾半年立委籲衛福部盡速送行政院| 政治</a>
+                <span class="badge badge-gray">中央社 CNA</span>
             </div>
             
         </div>
         
-        <div class="card card-compact">
+        <div class="card">
             <div class="card-header">
-                <span class="rank-num">#6</span>
+                <span class="rank-num">#10</span>
                 <span class="card-title">美光科技</span>
-                <span class="traffic-tag">🔥 500+</span>
+                <span class="traffic-tag">🔥 1000+</span>
             </div>
             
             <div class="sub-news">
-                <a href="https://tw.stock.yahoo.com/news/%E8%A8%98%E6%86%B6%E9%AB%94%E4%BE%9B%E6%87%89%E5%90%83%E7%B7%8A-%E8%98%8B%E6%9E%9C%E7%A0%B885%E5%84%84%E7%BE%8E%E5%85%83%E8%88%87%E7%BE%8E%E5%85%89%E5%90%88%E4%BD%9C-%E8%87%AA%E7%A0%945g%E6%95%B8%E6%93%9A%E6%A9%9F-2028%E5%B9%B4%E5%95%9F%E5%8B%95%E9%87%8F%E7%94%A2-074000858.html" target="_blank" rel="noopener noreferrer">📌 記憶體供應吃緊！蘋果砸85億美元與美光合作 「自研5G數據機」2028年啟動量產</a>
+                <a href="https://tw.stock.yahoo.com/news/%E8%A8%98%E6%86%B6%E9%AB%94%E9%87%8D%E8%BF%94%E6%A6%AE%E8%80%80-%E5%A4%A7%E6%91%A9%E6%8F%AD%E7%BE%8E%E5%85%89-%E6%A5%AD%E7%B8%BE%E5%A4%A7%E5%88%A9%E5%A4%9A-%E7%A9%A9%E5%AE%9A%E5%87%BA%E8%B2%A8%E5%B0%B1%E5%A5%BD-090300574.html" target="_blank" rel="noopener noreferrer">📌 記憶體重返榮耀？ 大摩揭美光「業績大利多」：穩定出貨就好</a>
                 <span class="badge badge-gray">Yahoo股市</span>
-            </div>
-            
-        </div>
-        
-        <div class="card card-compact">
-            <div class="card-header">
-                <span class="rank-num">#7</span>
-                <span class="card-title">1519</span>
-                <span class="traffic-tag">🔥 200+</span>
-            </div>
-            
-        </div>
-        
-        <div class="card card-compact">
-            <div class="card-header">
-                <span class="rank-num">#8</span>
-                <span class="card-title">2368</span>
-                <span class="traffic-tag">🔥 100+</span>
             </div>
             
         </div>
@@ -262,9 +290,9 @@
                     <div class="section-header">📰 重大焦點頭條 (Google News)</div>
                     
         <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTFBTdDVFT2VXSmhNYzNnd1ppUE5aWGZQZzJlc2h0aFl5b1VaelM2WkRwX2xCVDZfUUlJVWloejl1bWgyUlR6bklZX2FIZ053MFc0MUE?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">賴總統國防大學演說…2學員台下訕笑遭點名訓斥府：高度重視軍紀| 軍事 | 要聞</a>
+            <a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTFB3bUl1YzZXUkd2SUxhZWtqVUU1UEZEckwwZDd6andkc2lWQ25DYUU5UmhxUjlaQzY4anItMm9QTGE0VUxtOWVLVl81NEhuZw?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">賴清德國防大學演講中學員竊笑！當眾叫起訓斥 點名唐華校長「該如何處置」 | 張曜麟 | 新聞</a>
             <div class="meta-row">
-                <span class="badge badge-blue">UDN</span>
+                <span class="badge badge-blue">風傳媒</span>
                 <span class="meta-text">Thu, 17 Dec 2026</span>
             </div>
         </div>
@@ -278,10 +306,18 @@
         </div>
         
         <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTFBfeXFUblVmUHk4Q0RWT1paYThQYnc4RTFhUnVoMXVFNnlNekJjX0twcmpQdmpWY3I1elQ0ZDI5MV9oX05ya0I3R1lFSXQtWDhsTThtY2RDRGtaYmNvMjhN?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">黃國昌證實與盧秀燕見面歡迎管中閔加入民眾黨| 政治</a>
+            <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE8yLWVEYkx3TVVZQXpZcUdUNDg5TFp0MklzYVhTQ1Y5d3BzakRYVnBUWjU3OWVLMFViQVJGajFaTkFicUtHYnBrRVVqQ19qSm9wNlg4YjRIUUl3MGQya0Q0?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">老農、身障等8大社福津貼28日起補發調增金額、入帳方式一次了解| 生活</a>
             <div class="meta-row">
                 <span class="badge badge-blue">中央社 CNA</span>
-                <span class="meta-text">Wed, 16 Dec 2026</span>
+                <span class="meta-text">Thu, 17 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="list-item">
+            <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE9pazRxMzhsV01vS1NKUVl2ZUoteEJrMlc5REIzelVMZlA5S3I3MmlCVDZGV3FoZjNNb19sUDk0bV9UaTdiTXNYMzJZaHlLMG1lbXFR0gFYQVVfeXFMUDQ2WTUxSEUtWG9STm5mRENQYTd3enF1X0lnbDFaNGtYTDhJRXhGVnNsWGpHMVB3c3JpMHdGZTd5ZDJCUkpTR1RkcjIzeDJRVVB0OTBOd2lORQ?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">民眾黨廣徵總統參選人 管中閔任遴選會召集人也不排除被提名</a>
+            <div class="meta-row">
+                <span class="badge badge-blue">UDN</span>
+                <span class="meta-text">Thu, 17 Dec 2026</span>
             </div>
         </div>
         
@@ -294,18 +330,10 @@
         </div>
         
         <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE1JZV9uSUx3T2tPeHAwV3pSb3ZOdVhtTjdGbHM5T2dkc2N4ZnRzOUYySTRsSDRCRGN4dGtGOXIxelMxeDRSU255bFVJN1BCZVdhMDhrWktvRHZib2F5Y2VJMnpJel_SAWpBVV95cUxQODI1MnFzbGpJM1VheER0OXdYTklDQWFiMjRULU9YWkpBSV8tanNmbUhULTRFSkJ0bHRyTE1lZEphQWxSUTV4eGpLVzdRb1d4SFNYclNHMUxvWk0ybEg3T0cxNlZIc0dnbGFn?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">民眾黨向北大索資查沈伯洋惹議 台大校長說話了</a>
+            <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTFBCTTEybGFWSmoyWDJRV0dZZzE5NHJiekdkejk4T0czUExxbk1sNVl6ZHdkYUNMc09uSm5qb2NLc0dnZkZ3YlpBMUM5WVdCZUY0RTJPOXp6cw?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">陳亭妃小內閣名單 陳致中任研考會主委</a>
             <div class="meta-row">
-                <span class="badge badge-blue">自由時報</span>
+                <span class="badge badge-blue">東森新聞</span>
                 <span class="meta-text">Thu, 17 Dec 2026</span>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTFA1N0FzZi1GazVMUzNZd0drZTNYdjd1UGJVY2F5MllpajVYUDB1cFA3V25rNUVsb1lkR3ZpYXphQnFZd1ItdC13ZdIBTEFVX3lxTE9odHhucG92akhpUkVzWVlZdDlXa3dXNWxOdk9ZaUhZN3cyNFFBV0RiUEZfWDVnWVVTNFdJXy1kc1Zyb3RsWVRvUUJKUi0?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">今2地炸大雨！首波冷氣團將殺到　北台灣「低溫跌破8℃」最冷時段曝</a>
-            <div class="meta-row">
-                <span class="badge badge-blue">三立新聞</span>
-                <span class="meta-text">Wed, 16 Dec 2026</span>
             </div>
         </div>
         
@@ -334,95 +362,20 @@
         </div>
         
         <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMi1AJBVV95cUxQNk9HbDVRTnVrM1Q5eEN3ODlDaFIzakpZbkdZdGZJNGUzWWhXcUhtRlVyWW1OanJRZWtPcVhFVkx4NFhSdmtLbXR1MzJ0NnM5eng0Qmo4amV0UV9feFNBTjJGdDBRRE14X3hKX2dBNGdpdHBieERjN3ZYMDVLTzR2UHRoZXE0YUd5Sm02d0E2dXVxQThkLWlja0pEMDl5Umh6UVNrMlJGRkxVZmNESHdoRnhQOWxQS29FWmxJa0UzSi1zNHNSa2hJZEY4bE5VZ1lweUd5M3hsR3ZvanB2eG9MV0JWdUNBTFkzdFBWcW4ydktHdExGS2g2dzgxRTBqX0Q4aHF3eVV1OGpEUm9mbkxoaW9vZGhPZU56Y2FPakd3Z3R5Q24tcDhTRnhpRnRYZnF6TjZGOERKUHNXeDhTUWFvWU84ZXlVb1VtdFZScUV5REpvZTNk?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">花蓮縣長驗票差距238票 張峻提選舉、當選無效之訴</a>
+            <a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE5DbmJVOU8tREJHVnYycU9aRHp2TVhkbWltbUZObktrRklKQllxZ2ZxWWQ0NVhzSzJrUjZvMXA5UEYtQ0ZNTWZLY2tRMzhpbjJLV21EeF85MU9wREgwUW5BWjR1NGjSAWpBVV95cUxOb2trcWJfWHdXT29YUWtQTDRBeHFZODJSNzRFbjlWcTJGUktoRFM1SHpjdGtCUlNWWnA1cGxjQzR3eUt5ZTJDQnBhZFlsSTlyU2VjOGxmQ0IyOTFJWUZHTjNPYmpjS09pQ0x3?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">週四全台有雨「2地防橘黃雨彈」 週六晚變天驟降10度</a>
             <div class="meta-row">
-                <span class="badge badge-blue">Yahoo新聞</span>
-                <span class="meta-text">Thu, 17 Dec 2026</span>
+                <span class="badge badge-blue">自由時報</span>
+                <span class="meta-text">Wed, 16 Dec 2026</span>
             </div>
         </div>
         
                 </section>
             </div>
 
-            <!-- 右欄：社群焦點與網友輿論風向 -->
+            <!-- 右欄：台灣最前線社群 Threads 熱搜討論 -->
             <div class="column">
                 <section>
-                    <div class="section-header">💬 PTT 八卦板熱門爆文 (Gossiping)</div>
-                    
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 5</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797493987.A.77F.html" target="_blank" rel="noopener noreferrer" class="main-link">[問卦] 聽團結十講如果笑出來會發生什麼事情？</a>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 5</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797494021.A.FF2.html" target="_blank" rel="noopener noreferrer" class="main-link">[問卦] 軍人受過專業訓練都不會笑除非忍不住？</a>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 11</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797494037.A.259.html" target="_blank" rel="noopener noreferrer" class="main-link">Re: [新聞] 賴清德電人後 請校長別處罰海軍學員</a>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 11</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797494078.A.389.html" target="_blank" rel="noopener noreferrer" class="main-link">[問卦] 沙丘三根本普通阿……</a>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 1</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797494091.A.873.html" target="_blank" rel="noopener noreferrer" class="main-link">[新聞] 男激戰少年辯「不知未滿14歲」 LINE一句</a>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 4</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797494252.A.637.html" target="_blank" rel="noopener noreferrer" class="main-link">[問卦] AI時代還能分辨誰是數學天才GOAT嗎？</a>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 5</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797494315.A.E56.html" target="_blank" rel="noopener noreferrer" class="main-link">[問卦] 看到中年龜頭不小心笑出來怎麼辦</a>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 5</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797494494.A.AC8.html" target="_blank" rel="noopener noreferrer" class="main-link">[問卦] 龜頭之怒會怎樣？！</a>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 1</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797494530.A.7B4.html" target="_blank" rel="noopener noreferrer" class="main-link">[問卦] 鄧肯當年微笑裁判事件有多瞎？</a>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge badge-accent">推 9</span>
-                <a href="https://www.ptt.cc/bbs/Gossiping/M.1797494546.A.F58.html" target="_blank" rel="noopener noreferrer" class="main-link">[問卦] 給學生記過是不是要講證據？</a>
-            </div>
-        </div>
-        
-                </section>
-
-                <section>
-                    <div class="section-header">🎓 Dcard 今日全站熱門 (Dcard Popular)</div>
+                    <div class="section-header">🧵 Threads 台灣熱門話題討論串</div>
                     
                 </section>
             </div>
