@@ -28,6 +28,7 @@ NEWS_DAYS = 2                 # 勞動部新聞只抓最近幾天
 NEWS_PER_KEYWORD = 30         # 每個關鍵字最多取幾則新聞
 PTT_BOARDS = ["Salary", "Gossiping", "Tech_Job"]   # 薪水版、八卦版、科技業版
 PTT_DAYS = 7                  # PTT 只留最近幾天的文章
+THREADS_DAYS = 7              # Threads 只留最近幾天的貼文（搜尋結果常混入一兩年前的熱門舊文）
 HOT_THREADS_QUERIES = ["台灣 推薦", "爆紅 傻眼", "網友 討論"]
 HOT_THREADS_MIN = 30          # 熱門頁 Threads：讚/回覆/轉發任一項 ≥ 此值才列入
 SEEN_KEEP_DAYS = 14           # 「新」標記的記憶保留天數
@@ -167,6 +168,8 @@ def build_labor() -> dict:
         if st != "ok":
             t_status.append(f"{kw['label']}：{st}")
         for p in posts:
+            if not p["time"] or (now - p["time"]).days > THREADS_DAYS:
+                continue
             text = p["text"]
             if not _CJK.search(text) or S.is_blocked(text, blocklist):
                 continue
@@ -198,7 +201,7 @@ def build_labor() -> dict:
                 print(f"[PTT] {board}/{kw['label']} 失敗 {e}")
                 continue
             for a in res:
-                t = _ptt_date(a["date"])
+                t = a["time"] or _ptt_date(a["date"])
                 if not t or (now - t).days > PTT_DAYS:
                     continue
                 if S.is_blocked(a["title"], blocklist):

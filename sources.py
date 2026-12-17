@@ -344,7 +344,11 @@ def search_ptt(board: str, query: str) -> list[dict]:
         author = re.search(r'<div class="author">(.*?)</div>', ent)
         push = (nrec.group(1).strip() if nrec else "") or "0"
         push_n = 100 if push == "爆" else (-10 if push.startswith("X") else _int(push))
+        # PTT 網頁只顯示「月/日」沒有年份，但網址 M.1797462879.A.xxx 裡的數字
+        # 就是發文的 Unix 時間，用它取得正確的年月日
+        ts = re.search(r"/M\.(\d{9,11})\.", m.group(1))
         out.append({
+            "time": dt.datetime.fromtimestamp(int(ts.group(1)), TZ) if ts else None,
             "title": clean(m.group(2)),
             "url": "https://www.ptt.cc" + m.group(1),
             "board": board,
