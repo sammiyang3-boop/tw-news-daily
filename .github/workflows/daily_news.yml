@@ -2,8 +2,11 @@ name: Update Daily Trending News
 
 on:
   schedule:
-    # 23:00 UTC = 台灣 07:00；04:00 UTC = 12:00；10:00 UTC = 18:00
-    - cron: '0 23,4,10 * * *'
+    # 每天 6 次，對準台灣網路使用高峰（GitHub 用 UTC 時間，台灣 = UTC+8）
+    # 07:30 早上通勤｜12:30 午休｜15:30 下午｜18:30 下班通勤
+    - cron: '30 23,4,7,10 * * *'
+    # 10:00 上班後第一波｜22:00 晚間滑手機高峰
+    - cron: '0 2,14 * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,7 +19,7 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: 簽出儲存庫代碼
