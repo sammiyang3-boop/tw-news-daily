@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import os
+import re
 from collections import Counter
 
 E = lambda s: html.escape(str(s or ""), quote=True)  # noqa: E731
@@ -93,6 +94,8 @@ input[type=search],select{font:inherit;font-size:13.5px;padding:5px 10px;border:
 input[type=search]{flex:1;min-width:160px}
 .btn{font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--brand);background:var(--surface);color:var(--brand);cursor:pointer;font-weight:600}
 .count{font-size:13px;color:var(--sub);margin:10px 0 6px}
+.count b{color:var(--brand)}
+.btn.ghost{border-color:var(--line);color:var(--sub)}
 .item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-bottom:8px}
 .item.is-warn{border-left:3px solid var(--warn)}
 .item .head{display:flex;gap:8px;align-items:flex-start}
@@ -198,8 +201,12 @@ def render_labor(d: dict, updated: dt.datetime) -> str:
         f'<span class="bt"><i style="width:{c / mx * 100:.0f}%"></i></span><span class="bn">{c}</span></div>'
         for k, c in top) or '<div class="empty">尚無資料</div>'
 
-    warn_items = [x for x in items if x["alerts"]]
-    warn_items.sort(key=lambda x: (x["new"], x["heat"]), reverse=True)
+    warn_items, seen_t = [], set()
+    for x in sorted((x for x in items if x["alerts"]), key=lambda x: (x["new"], x["heat"]), reverse=True):
+        k = re.sub(r"^(re|fw)\s*:\s*", "", x["title"], flags=re.I)[:30]
+        if k not in seen_t:
+            seen_t.add(k)
+            warn_items.append(x)
     warn_html = "".join(
         f'<div class="card"><a class="link" href="{safe_url(x["url"])}" target="_blank" rel="noopener">{E(x["title"][:80])}</a>'
         f'<div class="meta"><span class="src {x["kind"]}">{_kind(x["kind"])}</span><span>{E(x["source"])}</span>'
@@ -218,7 +225,7 @@ def render_labor(d: dict, updated: dt.datetime) -> str:
     body = (_status(d["status"]) + kpis
             + '<div class="two"><div><h2>📊 關鍵字聲量 <small>則數，點選可篩選</small></h2>'
             + f'<div class="bars">{bars}</div></div>'
-            + f'<div><h2>⚠️ 需留意 <small>優先看新的、熱度高的</small></h2>{warn_html}</div></div>'
+            + f'<div><h2>⚠️ 需留意 <small>前 5 則，完整清單請用下方「需留意」篩選</small></h2>{warn_html}</div></div>'
             + '<h2>📋 輿情清單</h2>'
             + '<div class="filters">'
             + f'<div class="row"><span class="lab">分類</span>{chips_g}</div>'
@@ -229,6 +236,7 @@ def render_labor(d: dict, updated: dt.datetime) -> str:
             + '<button class="chip" data-t="local">📍 桃竹苗</button></div>'
             + '<div class="row"><input type="search" id="q" placeholder="搜尋標題或關鍵字…">'
             + '<select id="sort"><option value="time">依時間</option><option value="heat">依熱度</option></select>'
+            + '<button class="btn ghost" id="reset">清除篩選</button>'
             + '<button class="btn" id="copy">複製清單</button></div></div>'
             + f'<div class="count" id="count"></div><div id="feed">{feed}</div>')
     return _page("勞動部輿情｜台灣輿情雷達", body, "labor", updated, LABOR_JS)
@@ -283,7 +291,7 @@ LABOR_JS = """<script>
   });
   document.querySelectorAll('.bar[data-kw]').forEach(function(b){
     b.addEventListener('click',function(){
-      st.kw=b.getAttribute('data-kw'); document.getElementById('q').value=st.kw; st.q=st.kw.toLowerCase(); apply();
+      document.getElementById('reset').click(); st.kw=b.getAttribute('data-kw'); document.getElementById('q').value=st.kw; st.q=st.kw.toLowerCase(); apply();
       document.querySelector('.filters').scrollIntoView({behavior:'smooth'});
     });
   });
@@ -306,8 +314,19 @@ LABOR_JS = """<script>
       if(st.q && (i.textContent+' '+d.kws).toLowerCase().indexOf(st.q)<0) ok=false;
       i.style.display=ok?'':'none'; if(ok) n++;
     });
-    document.getElementById('count').textContent='顯示 '+n+' / '+items.length+' 則';
+    var act=[];
+    if(st.g) act.push('分類：'+st.g);
+    if(st.s) act.push('來源：'+{news:'新聞',threads:'Threads',ptt:'PTT'}[st.s]);
+    if(st.t.new) act.push('新出現'); if(st.t.warn) act.push('需留意'); if(st.t.local) act.push('桃竹苗');
+    if(st.q) act.push('搜尋「'+st.q+'」');
+    var c=document.getElementById('count');
+    c.innerHTML='顯示 <b>'+n+'</b> / '+items.length+' 則'+(act.length?'　｜　目前條件：'+act.map(function(a){return '<b>'+a.replace(/</g,'&lt;')+'</b>'}).join(' ＋ '):'');
   }
+  document.getElementById('reset').addEventListener('click',function(){
+    st={g:'',s:'',t:{},q:'',kw:''}; document.getElementById('q').value='';
+    document.querySelectorAll('[data-g],[data-s]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-g')===''||x.getAttribute('data-s')==='')});
+    document.querySelectorAll('[data-t]').forEach(function(x){x.classList.remove('on')}); apply();
+  });
   document.getElementById('copy').addEventListener('click',function(){
     var lines=visible().map(function(i,idx){
       var a=i.querySelector('.link');

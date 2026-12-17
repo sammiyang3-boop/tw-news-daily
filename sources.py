@@ -135,7 +135,10 @@ ALERT_WORDS = ["爭議", "抗議", "不滿", "抱怨", "違法", "違反", "罰�
 REGION_WORDS = ["桃園", "新竹", "竹北", "苗栗", "竹科", "中壢", "頭份", "竹南", "桃竹苗"]
 
 
-def alert_terms(text: str) -> list[str]:
+def alert_terms(text: str, kind: str = "") -> list[str]:
+    if kind == "news":
+        # 新聞標題常帶「 - 媒體名」，像「股市爆料同學會」會誤判成「爆料」，先去掉
+        text = text.split(" - ")[0]
     return [w for w in ALERT_WORDS if w in text]
 
 
@@ -218,7 +221,9 @@ def fetch_google_news_top(limit: int = 12) -> tuple[list[dict], str]:
 
 def search_google_news(kw: dict, days: int = 2) -> list[dict]:
     """用同義詞 OR 組成查詢，只取最近 N 天。"""
-    q = " OR ".join(f'"{a}"' for a in kw["alts"]) + f" when:{days}d"
+    # 有空格的寫法（如「新竹 缺工」）代表兩個詞都要出現，用括號；單詞用引號精確比對
+    parts = [f"({a})" if " " in a else f'"{a}"' for a in kw["alts"]]
+    q = " OR ".join(parts) + f" when:{days}d"
     url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(q)
            + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant")
     return _parse_news_rss(http_get(url))

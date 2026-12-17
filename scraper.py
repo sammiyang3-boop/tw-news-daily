@@ -218,7 +218,7 @@ def build_labor() -> dict:
 
     # 標記：需留意、桃竹苗、新出現
     for it in items.values():
-        it["alerts"] = S.alert_terms(it["title"])
+        it["alerts"] = S.alert_terms(it["title"], it["kind"])
         it["local"] = S.is_local(it["title"])
     mark_new(items)
 
