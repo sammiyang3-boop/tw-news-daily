@@ -86,9 +86,9 @@ def fetch_google_news():
 
 
 def fetch_threads_hot_topics():
-    """抓取 Threads 台灣即時熱搜話題與脆友熱烈討論貼文（防封鎖、免登入）"""
-    # 鎖定 threads.net 台灣當前熱門公開發文與討論關鍵字
-    query = "site:threads.net (台灣 OR 爆紅 OR 熱門 OR 爭議 OR 討論)"
+    """透過關鍵字雷達抓取台灣 Threads（脆）熱門輿論與爆紅話題（防封鎖、高精準度）"""
+    # 搜尋各大媒體針對 Threads / 脆 網友爆紅、熱議、傻眼事件的即時報導
+    query = '(Threads OR "脆") (網友熱議 OR 爆紅 OR 瘋傳 OR 傻眼 OR 砲轟 OR 討論)'
     url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
 
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -103,17 +103,23 @@ def fetch_threads_hot_topics():
             link = item.findtext("link", "")
             pub_date = item.findtext("pubDate", "")
 
-            # 清理標題結尾的品牌名稱
-            clean_title = (
-                full_title.replace(" - Threads", "")
-                .replace("on Threads", "")
-                .strip()
-            )
+            # 清理標題，讓視覺更好看
+            clean_title = full_title
+            source = "脆友熱議"
+            if " - " in full_title:
+                parts = full_title.rsplit(" - ", 1)
+                clean_title = parts[0]
+                source = parts[1]
+
+            # 縮短太長的標題
+            if len(clean_title) > 60:
+                clean_title = clean_title[:57] + "..."
 
             threads_posts.append(
                 {
                     "title": html.unescape(clean_title),
                     "url": link,
+                    "source": source,
                     "date": pub_date[:16] if pub_date else "",
                 }
             )
@@ -177,6 +183,7 @@ def generate_html(trends, news, threads):
             </div>
             <div class="meta-row">
                 <span class="badge badge-threads">Threads 脆熱門</span>
+                <span class="badge badge-gray">{th['source']}</span>
                 <span class="meta-text">{th['date']}</span>
             </div>
         </div>
