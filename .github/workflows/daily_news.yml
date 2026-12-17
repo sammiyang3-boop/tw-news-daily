@@ -2,19 +2,21 @@ name: Update Daily Trending News
 
 on:
   schedule:
-    # GitHub Actions 使用 UTC 時間：
-    # 23:00 UTC = 台灣時間 07:00
-    # 04:00 UTC = 台灣時間 12:00
-    # 10:00 UTC = 台灣時間 18:00
+    # 23:00 UTC = 台灣 07:00；04:00 UTC = 12:00；10:00 UTC = 18:00
     - cron: '0 23,4,10 * * *'
-  workflow_dispatch: # 支援在 GitHub 網頁上手動按「Run workflow」隨時觸發
+  workflow_dispatch:
 
 permissions:
-  contents: write # 賦予機器人寫入/更新 index.html 的權限
+  contents: write
+
+concurrency:
+  group: daily-news
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: 簽出儲存庫代碼
@@ -25,14 +27,14 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 執行爬蟲並生成網頁
-        run: |
-          python scraper.py
+      - name: 執行蒐集並生成兩頁網頁
+        run: python scraper.py
 
       - name: 提交並推送到 GitHub
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "Update daily news: $(date '+%Y-%m-%d %H:%M:%S')" || echo "No changes to commit"
+          git add index.html labor.html data/seen.json
+          git commit -m "Update: $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')" || echo "No changes to commit"
+          git pull --rebase || true
           git push
