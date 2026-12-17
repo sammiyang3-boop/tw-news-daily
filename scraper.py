@@ -1,7 +1,6 @@
 import datetime
 import html
-import json
-import re
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -9,7 +8,7 @@ USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTM
 
 
 def fetch_google_trends():
-    """抓取 Google Trends 台灣熱門搜尋榜與關聯新聞"""
+    """抓取 Google Trends 台灣即時熱門搜尋關鍵字"""
     url = "https://trends.google.com/trending/rss?geo=TW"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     trends_data = []
@@ -20,7 +19,7 @@ def fetch_google_trends():
 
         ns = {"ht": "https://trends.google.com/trending/rss"}
 
-        for item in root.findall(".//item")[:8]:
+        for item in root.findall(".//item")[:10]:
             title = item.findtext("title", "")
             traffic = item.findtext("ht:approx_traffic", "", ns)
 
@@ -41,7 +40,7 @@ def fetch_google_trends():
                 {
                     "title": html.unescape(title),
                     "traffic": traffic,
-                    "news": news_items[:1],  # 保留最關鍵的 1 篇報導縮短版面
+                    "news": news_items[:1],
                 }
             )
     except Exception as e:
@@ -51,7 +50,7 @@ def fetch_google_trends():
 
 
 def fetch_google_news():
-    """抓取 Google News 台灣焦點頭條新聞"""
+    """抓取 Google News 台灣重大焦點頭條"""
     url = "https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     news_data = []
@@ -86,81 +85,52 @@ def fetch_google_news():
     return news_data
 
 
-def fetch_ptt_hot():
-    """抓取 PTT Gossiping（八卦板）即時熱門討論"""
-    url = "https://www.ptt.cc/bbs/Gossiping/index.html"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Cookie": "over18=1",  # 略過年齡確認
-        },
-    )
-    ptt_topics = []
+def fetch_threads_hot_topics():
+    """抓取 Threads 台灣即時熱搜話題與脆友熱烈討論貼文（防封鎖、免登入）"""
+    # 鎖定 threads.net 台灣當前熱門公開發文與討論關鍵字
+    query = "site:threads.net (台灣 OR 爆紅 OR 熱門 OR 爭議 OR 討論)"
+    url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
 
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            html_content = resp.read().decode("utf-8", errors="ignore")
-
-        # 解析文章區塊：提取推文數、連結、標題
-        pattern = r'<div class="r-ent">.*?<div class="nrec">(.*?)</div>.*?<div class="title">\s*<a href="([^"]+)">(.*?)</a>'
-        matches = re.findall(pattern, html_content, re.DOTALL)
-
-        for nrec, link, title in matches:
-            clean_title = html.unescape(title.strip())
-            # 濾掉置底板規與公告
-            if clean_title.startswith("[公告]") or "板規" in clean_title:
-                continue
-
-            push_count = re.sub(r"<.*?>", "", nrec).strip() or "0"
-            ptt_topics.append(
-                {
-                    "title": clean_title,
-                    "url": f"https://www.ptt.cc{link}",
-                    "push": push_count,
-                }
-            )
-            if len(ptt_topics) >= 10:
-                break
-    except Exception as e:
-        print(f"Error fetching PTT: {e}")
-
-    return ptt_topics
-
-
-def fetch_dcard_popular():
-    """抓取 Dcard 當日全站熱門排行榜"""
-    url = "https://www.dcard.tw/service/api/v2/popular?limit=10"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    dcard_topics = []
+    threads_posts = []
 
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            posts = json.loads(resp.read().decode("utf-8"))
+            root = ET.fromstring(resp.read().decode("utf-8"))
 
-        for post in posts:
-            dcard_topics.append(
+        for item in root.findall(".//item")[:15]:
+            full_title = item.findtext("title", "")
+            link = item.findtext("link", "")
+            pub_date = item.findtext("pubDate", "")
+
+            # 清理標題結尾的品牌名稱
+            clean_title = (
+                full_title.replace(" - Threads", "")
+                .replace("on Threads", "")
+                .strip()
+            )
+
+            threads_posts.append(
                 {
-                    "title": html.unescape(post.get("title", "")),
-                    "forum": post.get("forumName", "熱門"),
-                    "likes": post.get("likeCount", 0),
-                    "url": f"https://www.dcard.tw/f/{post.get('forumAlias')}/p/{post.get('id')}",
+                    "title": html.unescape(clean_title),
+                    "url": link,
+                    "date": pub_date[:16] if pub_date else "",
                 }
             )
     except Exception as e:
-        print(f"Error fetching Dcard: {e}")
+        print(f"Error fetching Threads: {e}")
 
-    return dcard_topics
+    return threads_posts
 
 
-def generate_html(trends, news, ptt, dcard):
-    """產出雙欄響應式現代暗黑/亮色介面"""
+def generate_html(trends, news, threads):
+    """產生整合 Threads 與時事焦點的雙欄儀表板"""
     now_tw = datetime.datetime.now(
         datetime.timezone(datetime.timedelta(hours=8))
     )
     time_str = now_tw.strftime("%Y-%m-%d %H:%M:%S")
 
-    # 1. 趨勢卡片
+    # 1. 搜尋趨勢卡片
     trends_html = ""
     for idx, t in enumerate(trends, 1):
         rel_news = ""
@@ -173,7 +143,7 @@ def generate_html(trends, news, ptt, dcard):
             </div>
             """
         trends_html += f"""
-        <div class="card card-compact">
+        <div class="card">
             <div class="card-header">
                 <span class="rank-num">#{idx}</span>
                 <span class="card-title">{t['title']}</span>
@@ -183,7 +153,7 @@ def generate_html(trends, news, ptt, dcard):
         </div>
         """
 
-    # 2. 新聞列表
+    # 2. 焦點頭條
     news_html = ""
     for n in news:
         news_html += f"""
@@ -196,32 +166,18 @@ def generate_html(trends, news, ptt, dcard):
         </div>
         """
 
-    # 3. PTT 列表
-    ptt_html = ""
-    for p in ptt:
-        push_badge = (
-            "badge-accent"
-            if p["push"] in ["爆", "HOT"] or p["push"].isdigit()
-            else "badge-gray"
-        )
-        ptt_html += f"""
-        <div class="list-item">
-            <div class="social-row">
-                <span class="badge {push_badge}">推 {p['push']}</span>
-                <a href="{p['url']}" target="_blank" rel="noopener noreferrer" class="main-link">{p['title']}</a>
+    # 3. Threads 脆友熱議榜
+    threads_html = ""
+    for idx, th in enumerate(threads, 1):
+        threads_html += f"""
+        <div class="list-item thread-card">
+            <div class="thread-header">
+                <span class="thread-icon">🧵</span>
+                <a href="{th['url']}" target="_blank" rel="noopener noreferrer" class="main-link">{th['title']}</a>
             </div>
-        </div>
-        """
-
-    # 4. Dcard 列表
-    dcard_html = ""
-    for d in dcard:
-        dcard_html += f"""
-        <div class="list-item">
-            <a href="{d['url']}" target="_blank" rel="noopener noreferrer" class="main-link">{d['title']}</a>
             <div class="meta-row">
-                <span class="badge badge-indigo">{d['forum']}</span>
-                <span class="meta-text">❤️ {d['likes']} 個愛心</span>
+                <span class="badge badge-threads">Threads 脆熱門</span>
+                <span class="meta-text">{th['date']}</span>
             </div>
         </div>
         """
@@ -231,7 +187,7 @@ def generate_html(trends, news, ptt, dcard):
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台灣即時時事與社群熱門儀表板</title>
+    <title>台灣即時焦點 ＆ Threads 社群熱門儀表板</title>
     <style>
         :root {{
             --bg: #f8fafc;
@@ -240,19 +196,21 @@ def generate_html(trends, news, ptt, dcard):
             --text-sub: #64748b;
             --border: #e2e8f0;
             --primary: #2563eb;
-            --accent: #e11d48;
-            --indigo: #4f46e5;
+            --accent: #ef4444;
+            --threads: #000000;
+            --threads-badge: #111827;
         }}
         @media (prefers-color-scheme: dark) {{
             :root {{
-                --bg: #090d16;
-                --surface: #131c2e;
+                --bg: #0b0f19;
+                --surface: #172033;
                 --text: #f8fafc;
                 --text-sub: #94a3b8;
-                --border: #1e293b;
+                --border: #23304a;
                 --primary: #3b82f6;
-                --accent: #fb7185;
-                --indigo: #818cf8;
+                --accent: #f87171;
+                --threads: #ffffff;
+                --threads-badge: #374151;
             }}
         }}
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -261,9 +219,9 @@ def generate_html(trends, news, ptt, dcard):
             background: var(--bg);
             color: var(--text);
             padding: 1.5rem;
-            line-height: 1.5;
+            line-height: 1.6;
         }}
-        .container {{ max-width: 1280px; margin: 0 auto; }}
+        .container {{ max-width: 1200px; margin: 0 auto; }}
         header {{
             display: flex;
             justify-content: space-between;
@@ -279,25 +237,25 @@ def generate_html(trends, news, ptt, dcard):
         .main-grid {{
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.75rem;
+            gap: 2rem;
         }}
-        @media (max-width: 900px) {{
+        @media (max-width: 880px) {{
             .main-grid {{ grid-template-columns: 1fr; }}
         }}
         .column {{ display: flex; flex-direction: column; gap: 1.75rem; }}
         .section-header {{
-            font-size: 1.15rem;
+            font-size: 1.2rem;
             font-weight: 700;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.9rem;
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.5rem;
         }}
         .card {{
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0.9rem;
+            border-radius: 12px;
+            padding: 0.95rem;
             margin-bottom: 0.75rem;
         }}
         .card-header {{
@@ -310,10 +268,10 @@ def generate_html(trends, news, ptt, dcard):
             color: #fff;
             font-size: 0.75rem;
             font-weight: bold;
-            padding: 1px 7px;
+            padding: 2px 8px;
             border-radius: 12px;
         }}
-        .card-title {{ font-weight: 700; font-size: 1rem; }}
+        .card-title {{ font-weight: 700; font-size: 1.05rem; }}
         .traffic-tag {{
             margin-left: auto;
             color: var(--accent);
@@ -321,8 +279,8 @@ def generate_html(trends, news, ptt, dcard):
             font-weight: 600;
         }}
         .sub-news {{
-            margin-top: 0.45rem;
-            padding-top: 0.45rem;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
             border-top: 1px dashed var(--border);
             font-size: 0.85rem;
             display: flex;
@@ -332,15 +290,20 @@ def generate_html(trends, news, ptt, dcard):
         .list-item {{
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 0.8rem;
-            margin-bottom: 0.65rem;
+            border-radius: 10px;
+            padding: 0.9rem;
+            margin-bottom: 0.75rem;
+            transition: transform 0.1s ease;
+        }}
+        .list-item:hover {{
+            border-color: var(--primary);
         }}
         .main-link {{
             color: var(--text);
             text-decoration: none;
             font-size: 0.95rem;
             font-weight: 500;
+            display: block;
         }}
         .main-link:hover, .sub-news a:hover {{
             color: var(--primary);
@@ -351,27 +314,30 @@ def generate_html(trends, news, ptt, dcard):
             text-decoration: none;
         }}
         .meta-row {{
-            margin-top: 0.4rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.8rem;
-        }}
-        .social-row {{
+            margin-top: 0.45rem;
             display: flex;
             align-items: center;
             gap: 0.6rem;
+            font-size: 0.8rem;
         }}
+        .thread-card {{
+            border-left: 3px solid var(--threads);
+        }}
+        .thread-header {{
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }}
+        .thread-icon {{ font-size: 1.1rem; }}
         .badge {{
             font-size: 0.7rem;
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 4px;
             font-weight: 600;
             white-space: nowrap;
         }}
-        .badge-blue {{ background: rgba(37, 99, 235, 0.15); color: var(--primary); }}
-        .badge-accent {{ background: rgba(225, 29, 72, 0.15); color: var(--accent); }}
-        .badge-indigo {{ background: rgba(79, 70, 229, 0.15); color: var(--indigo); }}
+        .badge-blue {{ background: rgba(37, 99, 235, 0.12); color: var(--primary); }}
+        .badge-threads {{ background: var(--threads-badge); color: #fff; }}
         .badge-gray {{ background: var(--border); color: var(--text-sub); }}
         .meta-text {{ color: var(--text-sub); font-size: 0.75rem; }}
     </style>
@@ -380,17 +346,17 @@ def generate_html(trends, news, ptt, dcard):
     <div class="container">
         <header>
             <div>
-                <h1>🇹🇼 台灣即時熱門話題 ＆ 社群輿論儀表板</h1>
-                <p class="updated-tag">整合 Google 趨勢、焦點頭條、PTT 鄉民熱議與 Dcard 話題榜</p>
+                <h1>🇹🇼 台灣焦點要聞 ＆ Threads 爆款話題儀表板</h1>
+                <p class="updated-tag">零外部套件依賴・自動彙整搜尋暴增詞、頭條焦點與脆友即時討論</p>
             </div>
-            <div class="updated-tag">🕒 最後自動同步：<strong>{time_str}</strong> (UTC+8)</div>
+            <div class="updated-tag">🕒 自動同步時間：<strong>{time_str}</strong> (UTC+8)</div>
         </header>
 
         <div class="main-grid">
-            <!-- 左欄：官方搜尋趨勢與權威新聞 -->
+            <!-- 左欄：官方搜尋趨勢與權威頭條 -->
             <div class="column">
                 <section>
-                    <div class="section-header">🔥 搜尋暴增關鍵字 (Google Trends)</div>
+                    <div class="section-header">🔥 今日搜尋暴增關鍵字 (Google Trends)</div>
                     {trends_html}
                 </section>
 
@@ -400,16 +366,11 @@ def generate_html(trends, news, ptt, dcard):
                 </section>
             </div>
 
-            <!-- 右欄：社群焦點與網友輿論風向 -->
+            <!-- 右欄：台灣最前線社群 Threads 熱搜討論 -->
             <div class="column">
                 <section>
-                    <div class="section-header">💬 PTT 八卦板熱門爆文 (Gossiping)</div>
-                    {ptt_html}
-                </section>
-
-                <section>
-                    <div class="section-header">🎓 Dcard 今日全站熱門 (Dcard Popular)</div>
-                    {dcard_html}
+                    <div class="section-header">🧵 Threads 台灣熱門話題討論串</div>
+                    {threads_html}
                 </section>
             </div>
         </div>
@@ -419,12 +380,13 @@ def generate_html(trends, news, ptt, dcard):
 """
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html_page)
-    print(f"[{time_str}] Successfully compiled dual-column dashboard to index.html")
+    print(
+        f"[{time_str}] Successfully compiled Threads & News dashboard to index.html"
+    )
 
 
 if __name__ == "__main__":
     t_data = fetch_google_trends()
     n_data = fetch_google_news()
-    p_data = fetch_ptt_hot()
-    d_data = fetch_dcard_popular()
-    generate_html(t_data, n_data, p_data, d_data)
+    th_data = fetch_threads_hot_topics()
+    generate_html(t_data, n_data, th_data)
