@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台灣即時焦點 ＆ Threads 社群熱門儀表板</title>
+    <title>台灣焦點時事 ＆ Threads 爆款雷達</title>
     <style>
         :root {
             --bg: #f8fafc;
@@ -14,7 +14,6 @@
             --primary: #2563eb;
             --accent: #ef4444;
             --threads: #000000;
-            --threads-badge: #111827;
         }
         @media (prefers-color-scheme: dark) {
             :root {
@@ -26,7 +25,6 @@
                 --primary: #3b82f6;
                 --accent: #f87171;
                 --threads: #ffffff;
-                --threads-badge: #374151;
             }
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -52,7 +50,7 @@
         .updated-tag { font-size: 0.85rem; color: var(--text-sub); }
         .main-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 1.15fr;
             gap: 2rem;
         }
         @media (max-width: 880px) {
@@ -74,11 +72,7 @@
             padding: 0.95rem;
             margin-bottom: 0.75rem;
         }
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
+        .card-header { display: flex; align-items: center; gap: 0.6rem; }
         .rank-num {
             background: var(--primary);
             color: #fff;
@@ -111,9 +105,7 @@
             margin-bottom: 0.75rem;
             transition: transform 0.1s ease;
         }
-        .list-item:hover {
-            border-color: var(--primary);
-        }
+        .list-item:hover { border-color: var(--primary); }
         .main-link {
             color: var(--text);
             text-decoration: none;
@@ -121,14 +113,11 @@
             font-weight: 500;
             display: block;
         }
-        .main-link:hover, .sub-news a:hover {
+        .main-link:hover, .sub-news a:hover, .open-link:hover {
             color: var(--primary);
             text-decoration: underline;
         }
-        .sub-news a {
-            color: var(--text-sub);
-            text-decoration: none;
-        }
+        .sub-news a { color: var(--text-sub); text-decoration: none; }
         .meta-row {
             margin-top: 0.45rem;
             display: flex;
@@ -137,14 +126,36 @@
             font-size: 0.8rem;
         }
         .thread-card {
-            border-left: 3px solid var(--threads);
+            border-left: 3px solid #0284c7;
+            background: var(--surface);
         }
-        .thread-header {
+        .thread-user-row {
             display: flex;
-            align-items: flex-start;
-            gap: 0.5rem;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.35rem;
         }
-        .thread-icon { font-size: 1.1rem; }
+        .user-handle { font-size: 0.85rem; color: var(--primary); }
+        .thread-text { line-height: 1.5; font-size: 0.93rem; }
+        .thread-stats {
+            margin-top: 0.6rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+        .stat-pill {
+            background: var(--border);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .open-link {
+            margin-left: auto;
+            color: var(--text-sub);
+            font-size: 0.75rem;
+            text-decoration: none;
+        }
         .badge {
             font-size: 0.7rem;
             padding: 2px 7px;
@@ -153,7 +164,6 @@
             white-space: nowrap;
         }
         .badge-blue { background: rgba(37, 99, 235, 0.12); color: var(--primary); }
-        .badge-threads { background: var(--threads-badge); color: #fff; }
         .badge-gray { background: var(--border); color: var(--text-sub); }
         .meta-text { color: var(--text-sub); font-size: 0.75rem; }
     </style>
@@ -162,14 +172,14 @@
     <div class="container">
         <header>
             <div>
-                <h1>🇹🇼 台灣焦點要聞 ＆ Threads 爆款話題儀表板</h1>
-                <p class="updated-tag">零外部套件依賴・自動彙整搜尋暴增詞、頭條焦點與脆友即時討論</p>
+                <h1>🇹🇼 台灣焦點時事 ＆ Threads 爆款雷達</h1>
+                <p class="updated-tag">零外部依賴・萃取自 threads-ai-radar 核心演算法・即時輿論風向</p>
             </div>
-            <div class="updated-tag">🕒 自動同步時間：<strong>2026-12-17 17:02:25</strong> (UTC+8)</div>
+            <div class="updated-tag">🕒 自動同步時間：<strong>2026-12-17 17:22:14</strong> (UTC+8)</div>
         </header>
 
         <div class="main-grid">
-            <!-- 左欄：官方搜尋趨勢與權威頭條 -->
+            <!-- 左欄：搜尋趨勢與頭條新聞 -->
             <div class="column">
                 <section>
                     <div class="section-header">🔥 今日搜尋暴增關鍵字 (Google Trends)</div>
@@ -187,12 +197,12 @@
             <div class="card-header">
                 <span class="rank-num">#2</span>
                 <span class="card-title">ตรวจหวย</span>
-                <span class="traffic-tag">🔥 500+</span>
+                <span class="traffic-tag">🔥 1000+</span>
             </div>
             
             <div class="sub-news">
-                <a href="https://today.line.me/th/v3/article/XYmnyQ9?view=topic&referral=number" target="_blank" rel="noopener noreferrer">📌 ผลรางวัลสลากกินแบ่งรัฐบาลงวดประจำวันที่ 16 ธันวาคม 2569 | THE ROOM 44 CHANNEL</a>
-                <span class="badge badge-gray">LINE TODAY</span>
+                <a href="https://www.sanook.com/news/9915742/" target="_blank" rel="noopener noreferrer">📌 ตรวจหวย 17/12/69 ผลสลากกินแบ่งรัฐบาล ตรวจลอตเตอรี่ 17 ธ.ค. 69</a>
+                <span class="badge badge-gray">Sanook</span>
             </div>
             
         </div>
@@ -200,24 +210,6 @@
         <div class="card">
             <div class="card-header">
                 <span class="rank-num">#3</span>
-                <span class="card-title">台灣升息公布時間</span>
-                <span class="traffic-tag">🔥 100+</span>
-            </div>
-            
-        </div>
-        
-        <div class="card">
-            <div class="card-header">
-                <span class="rank-num">#4</span>
-                <span class="card-title">央行會議</span>
-                <span class="traffic-tag">🔥 100+</span>
-            </div>
-            
-        </div>
-        
-        <div class="card">
-            <div class="card-header">
-                <span class="rank-num">#5</span>
                 <span class="card-title">趙偉逸</span>
                 <span class="traffic-tag">🔥 100+</span>
             </div>
@@ -226,16 +218,7 @@
         
         <div class="card">
             <div class="card-header">
-                <span class="rank-num">#6</span>
-                <span class="card-title">中央銀行</span>
-                <span class="traffic-tag">🔥 200+</span>
-            </div>
-            
-        </div>
-        
-        <div class="card">
-            <div class="card-header">
-                <span class="rank-num">#7</span>
+                <span class="rank-num">#4</span>
                 <span class="card-title">趙建銘</span>
                 <span class="traffic-tag">🔥 1000+</span>
             </div>
@@ -244,7 +227,7 @@
         
         <div class="card">
             <div class="card-header">
-                <span class="rank-num">#8</span>
+                <span class="rank-num">#5</span>
                 <span class="card-title">日經平均指數</span>
                 <span class="traffic-tag">🔥 200+</span>
             </div>
@@ -258,9 +241,9 @@
         
         <div class="card">
             <div class="card-header">
-                <span class="rank-num">#9</span>
+                <span class="rank-num">#6</span>
                 <span class="card-title">張雅琳</span>
-                <span class="traffic-tag">🔥 100+</span>
+                <span class="traffic-tag">🔥 200+</span>
             </div>
             
             <div class="sub-news">
@@ -272,7 +255,7 @@
         
         <div class="card">
             <div class="card-header">
-                <span class="rank-num">#10</span>
+                <span class="rank-num">#7</span>
                 <span class="card-title">美光科技</span>
                 <span class="traffic-tag">🔥 1000+</span>
             </div>
@@ -284,15 +267,47 @@
             
         </div>
         
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-num">#8</span>
+                <span class="card-title">1519</span>
+                <span class="traffic-tag">🔥 200+</span>
+            </div>
+            
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-num">#9</span>
+                <span class="card-title">3653</span>
+                <span class="traffic-tag">🔥 200+</span>
+            </div>
+            
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-num">#10</span>
+                <span class="card-title">2368</span>
+                <span class="traffic-tag">🔥 100+</span>
+            </div>
+            
+            <div class="sub-news">
+                <a href="https://finance.technews.tw/2026/12/08/gce-2368-202611-financial-report/" target="_blank" rel="noopener noreferrer">📌 金像電11月營收月減5.5%</a>
+                <span class="badge badge-gray">TechNews 科技新報</span>
+            </div>
+            
+        </div>
+        
                 </section>
 
                 <section>
                     <div class="section-header">📰 重大焦點頭條 (Google News)</div>
                     
         <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTFB3bUl1YzZXUkd2SUxhZWtqVUU1UEZEckwwZDd6andkc2lWQ25DYUU5UmhxUjlaQzY4anItMm9QTGE0VUxtOWVLVl81NEhuZw?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">賴清德國防大學演講中學員竊笑！當眾叫起訓斥 點名唐華校長「該如何處置」 | 張曜麟 | 新聞</a>
+            <a href="https://news.google.com/rss/articles/CBMitgJBVV95cUxPVlBlMjVDOUNmNF9welRyQ001aFViWmtaNXdGS1BEX0ZnRWdxY0M1OXR5U2ZNMll4UFRfNDV4WGtqcnJxUXpmaW03ck1IeUY2RHAtUXlBRWt0NEo3MUQ4MXVpeVZkNEdRcXBLb0lKbkM5MVNDdHBzMGhmNWc3M3BSaG15S2xwZXlFVDZYWXlWN0xvZVNqNk4zYzdWdW43WkJfemdnTVlqZFFEMzhlT3NHNzV2eEhESldTdVhGYU90TjRwT0x3MVdObE05MTR0d1pzMnpWanRoYnJ0VC0xU3cxNmE4ay1PR0llRnB4NGcxTkdlX1ZIOXE1WFBucjIxaTM1OC1MQUpURHJmdlh2YnljSnhwRDhqal9GT0pneXl2RkE4WjY2ZjY5Q05vVTdKRTRDWTNzS0Z3?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">央行升息半碼、終結連10凍！房市管制鬆綁</a>
             <div class="meta-row">
-                <span class="badge badge-blue">風傳媒</span>
+                <span class="badge badge-blue">Yahoo股市</span>
                 <span class="meta-text">Thu, 17 Dec 2026</span>
             </div>
         </div>
@@ -306,18 +321,18 @@
         </div>
         
         <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE8yLWVEYkx3TVVZQXpZcUdUNDg5TFp0MklzYVhTQ1Y5d3BzakRYVnBUWjU3OWVLMFViQVJGajFaTkFicUtHYnBrRVVqQ19qSm9wNlg4YjRIUUl3MGQya0Q0?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">老農、身障等8大社福津貼28日起補發調增金額、入帳方式一次了解| 生活</a>
+            <a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTFB3bUl1YzZXUkd2SUxhZWtqVUU1UEZEckwwZDd6andkc2lWQ25DYUU5UmhxUjlaQzY4anItMm9QTGE0VUxtOWVLVl81NEhuZw?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">賴清德國防大學演講中學員竊笑！當眾叫起訓斥 點名唐華校長「該如何處置」 | 張曜麟 | 新聞</a>
             <div class="meta-row">
-                <span class="badge badge-blue">中央社 CNA</span>
+                <span class="badge badge-blue">風傳媒</span>
                 <span class="meta-text">Thu, 17 Dec 2026</span>
             </div>
         </div>
         
         <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE9pazRxMzhsV01vS1NKUVl2ZUoteEJrMlc5REIzelVMZlA5S3I3MmlCVDZGV3FoZjNNb19sUDk0bV9UaTdiTXNYMzJZaHlLMG1lbXFR0gFYQVVfeXFMUDQ2WTUxSEUtWG9STm5mRENQYTd3enF1X0lnbDFaNGtYTDhJRXhGVnNsWGpHMVB3c3JpMHdGZTd5ZDJCUkpTR1RkcjIzeDJRVVB0OTBOd2lORQ?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">民眾黨廣徵總統參選人 管中閔任遴選會召集人也不排除被提名</a>
+            <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTFBfeXFUblVmUHk4Q0RWT1paYThQYnc4RTFhUnVoMXVFNnlNekJjX0twcmpQdmpWY3I1elQ0ZDI5MV9oX05ya0I3R1lFSXQtWDhsTThtY2RDRGtaYmNvMjhN?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">黃國昌證實與盧秀燕見面歡迎管中閔加入民眾黨| 政治</a>
             <div class="meta-row">
-                <span class="badge badge-blue">UDN</span>
-                <span class="meta-text">Thu, 17 Dec 2026</span>
+                <span class="badge badge-blue">中央社 CNA</span>
+                <span class="meta-text">Wed, 16 Dec 2026</span>
             </div>
         </div>
         
@@ -330,9 +345,9 @@
         </div>
         
         <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTFBCTTEybGFWSmoyWDJRV0dZZzE5NHJiekdkejk4T0czUExxbk1sNVl6ZHdkYUNMc09uSm5qb2NLc0dnZkZ3YlpBMUM5WVdCZUY0RTJPOXp6cw?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">陳亭妃小內閣名單 陳致中任研考會主委</a>
+            <a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE1JZV9uSUx3T2tPeHAwV3pSb3ZOdVhtTjdGbHM5T2dkc2N4ZnRzOUYySTRsSDRCRGN4dGtGOXIxelMxeDRSU255bFVJN1BCZVdhMDhrWktvRHZib2F5Y2VJMnpJel_SAWpBVV95cUxQODI1MnFzbGpJM1VheER0OXdYTklDQWFiMjRULU9YWkpBSV8tanNmbUhULTRFSkJ0bHRyTE1lZEphQWxSUTV4eGpLVzdRb1d4SFNYclNHMUxvWk0ybEg3T0cxNlZIc0dnbGFn?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">民眾黨向北大索資查沈伯洋惹議 台大校長說話了</a>
             <div class="meta-row">
-                <span class="badge badge-blue">東森新聞</span>
+                <span class="badge badge-blue">自由時報</span>
                 <span class="meta-text">Thu, 17 Dec 2026</span>
             </div>
         </div>
@@ -346,17 +361,9 @@
         </div>
         
         <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE0wMkFXc2luUUlrUWZfZGdTc2JrSXV2V0Q2Zi1WdEt6cVJmZUtyZksxZnoyajBHM01hODExbTVvc281NGNpTGh4MDM3cTJuM2tXaWJwSGhYRFdLaDFOZnc?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">川習四會川普和中國對台灣、晶片議題說法截然不同| 兩岸</a>
+            <a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTE0tbmxaU05vdDJjc1F4eWdoYS1ISUstRS0tWDBhQTFWZ3lpbk1BQ2wzcWlPMkFZZ2dUei1Ra0RtdTJiRG45SXBaVNIBTEFVX3lxTFBqOG5nTmZjOHJ6MWRIaFdpNjd1VjFyTmZvMWJhUWlJOHE1TTlSRUxWV2FHSkROTmoteGhtcmxINmF0eW4xX2puT1hYM0s?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">花蓮縣長驗票仍差238票！張峻提2項無效之訴　游淑貞發聲了</a>
             <div class="meta-row">
-                <span class="badge badge-blue">中央社 CNA</span>
-                <span class="meta-text">Thu, 17 Dec 2026</span>
-            </div>
-        </div>
-        
-        <div class="list-item">
-            <a href="https://news.google.com/rss/articles/CBMipgNBVV95cUxQSWxJUjA3T1JGM3QyYWNQU2ZMZnh2N1VSSW9xRktQYm1LZGVvdk9xbmkwd0RCWEhRLU5aaXpmSUhMYm5NNXZQUlZwaFhqb1QtOGhkSmp2SlJKVVpGOUo4cVFwR2Ytc29FbmVZbkNxbVk5dnU1UEZtN2xpSExKbDVmUVE1RDkzbnhYSFRKLWQ1eHhlX1RIbzBad2xIY3lEb2JJMEFzN0RzMW9FTlJPMnRTTEhpcEhmMG9NaUd3YjRfcllhYlppNGl2ZGtxNzlGMW9NNlZDQkx3REFiTVZXdlVidUpwZUhZM0pjSV9hRHBDZ3JvZnVueWNnWGw2N1BBZmpNM08yeWd6UzhjUFhfbXd2SUplRGJlVVU3dGtDaDB6MWZxSWdITmRQWnBqRnRLcFBTbkVJeUhKeWFDci1LVjg0X09GLVdCQUxmSDJGSkpqY3FDMUhIWU9TcFhZTWdKR2ZnbTUtUXUzN3I4Z0x0OGlUOUJxaU9GOVhibHUtRnVIQTVQNzR0SllsYmc3aE9Fay10eHVYUGZxQXZsWGVvLVMwVjFhR05uUQ?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">國民黨恐迎來半年黑暗期 羅智強：政黨輪替將是所有分歧的公約數</a>
-            <div class="meta-row">
-                <span class="badge badge-blue">Yahoo新聞</span>
+                <span class="badge badge-blue">三立新聞</span>
                 <span class="meta-text">Thu, 17 Dec 2026</span>
             </div>
         </div>
@@ -369,14 +376,173 @@
             </div>
         </div>
         
+        <div class="list-item">
+            <a href="https://news.google.com/rss/articles/CBMirAJBVV95cUxPelJXcERES25kTnZKdFJXOXF6aVBva2ZCajVuSm9VdW1WN3A3RFUwSkNGZ2Q4cXNPY3pMZDA5X0hiWnNNY1BaSnExZnN6NlRMUDhhQXE0OEJnYmIwQzNZN2J4X3ZtQ1Q2TmVCamRnZE45ck9Uby1ORTRVRUhpeW5rbFV6ZXhDcW5WcWU1VlNLX0F2ZDU5YUZlU3E4bEJaOG5fOWxUNWpLVzMySnd1ODZOVjQ2eFA2MEl5aVM2dDBRQ2tra3dJSnlubTAtOFRZNHZBYjRwWGlrczROY0wwOUstckZpNTlrdHo0MDRQd1NWRHljQnJmZnJUME12Q1NjOUxydmNxTGtHOENtM2xiOXBKWUZYRkxMWnBrMURmUGhfMHgyR24zTUNZc3ZadmY?oc=5" target="_blank" rel="noopener noreferrer" class="main-link">北京稱川普不支持台灣領導人！川普親回應</a>
+            <div class="meta-row">
+                <span class="badge badge-blue">Yahoo新聞</span>
+                <span class="meta-text">Thu, 17 Dec 2026</span>
+            </div>
+        </div>
+        
                 </section>
             </div>
 
-            <!-- 右欄：台灣最前線社群 Threads 熱搜討論 -->
+            <!-- 右欄：Threads 爆款串雷達 -->
             <div class="column">
                 <section>
-                    <div class="section-header">🧵 Threads 台灣熱門話題討論串</div>
+                    <div class="section-header">🧵 Threads 台灣熱門爆款串（按讚排行）</div>
                     
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTE1kQXVKamxjZWh5S21nbUlGZG9ZbjQ1Z1BncWxlck55UDE0amYwN1kwYkQwdURuVWhzRzRlSmRXMW9WeHFGdFlocmR3NkQ?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                iCloud+ 訂閱送 Apple TV！整理 Threads 網友推薦必看的 10 部獨家作品
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTE1kQXVKamxjZWh5S21nbUlGZG9ZbjQ1Z1BncWxlck55UDE0amYwN1kwYkQwdURuVWhzRzRlSmRXMW9WeHFGdFlocmR3NkQ?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTE1TV01fWWg0UWhWWURkdXV3bnYtbEFsN3ZYZjZDNE80ZFBPUWRfajhTQWJxekJ4NmtjUUZGWi0xTUgwTnRPZ1h1eHcxcG0?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                《一拳超人》埼玉有救了！Threads網友集體幫植髮 2天吸7萬讚 | 動漫 | 電玩
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTE1TV01fWWg0UWhWWURkdXV3bnYtbEFsN3ZYZjZDNE80ZFBPUWRfajhTQWJxekJ4NmtjUUZGWi0xTUgwTnRPZ1h1eHcxcG0?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMiVEFVX3lxTE5IeDZGcE5GOC1xYlhGU2JMWDkwY0cwR2NVaHNWRTdtMXFFYVYxTmRGNmplUzBPcnJBdWRjMVFLaWJiSl90Y3d0SjQteE1fdWFzVkc0Tw?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                寶雅隱藏好物！網友狂推蓬鬆洗髮精
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMiVEFVX3lxTE5IeDZGcE5GOC1xYlhGU2JMWDkwY0cwR2NVaHNWRTdtMXFFYVYxTmRGNmplUzBPcnJBdWRjMVFLaWJiSl90Y3d0SjQteE1fdWFzVkc0Tw?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTFB4ZVJ1YUFNckFFaHNHVDNEZFF5cmVLSnY4ZkJ3cjhXaWNybVR1X3cyREhVSmQzRjV3aWlORTdOMlRxSzA5N2dtU1Jvb0xlaWlsa2c?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                寶雅隱藏好物！網友狂推蓬鬆洗髮精
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTFB4ZVJ1YUFNckFFaHNHVDNEZFF5cmVLSnY4ZkJ3cjhXaWNybVR1X3cyREhVSmQzRjV3aWlORTdOMlRxSzA5N2dtU1Jvb0xlaWlsa2c?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMi4wJBVV95cUxPZEJwcTZfaDdQRU9pMUNPMDNOeVN0R1RpU21WUDdLV2ItVWNMOTBJcjF5WU81YzFQNFlOeUVSa2t1TkVfaWFhVXJScjhWRTA0WjZwc0pKS0paYXdnd2QxTWk4VFV2OEJwUVkxM1NIcWpURnpLLTZtYTl3ajJCY01BV0Myc0pVN21oTDZ6NlVuUWI3LUFDNUU1VXp2N1UyNHdxdXJ4aWo5S00wMnF0YjZRb2RKamJVb0pseHB6YXNTaEVqNjd4ejRPeGVFcXQxVy1JOHVvdFJYdlVvLUcxZDFLNU1FXzJGMUFyeXdnOWtPUG9sZVNQN2dUQk52aEljYWFndXg2azFFeDd2MWZEQUp1aVdZZ0FpZ0ZDWURkSmxGSGNpcnpiQWZGeS14a3JmQWExek0yVHhvLXR1SjJsMkh6SzVjdmlVN2s3SkhWaEMyV1NRc0xQUnFiZWpuOFVaWVdwWkNv?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                Threads網友公認「最會記仇」星座排行榜TOP6！射手絕不留情，「冠軍」早把你列入復仇黑名單
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMi4wJBVV95cUxPZEJwcTZfaDdQRU9pMUNPMDNOeVN0R1RpU21WUDdLV2ItVWNMOTBJcjF5WU81YzFQNFlOeUVSa2t1TkVfaWFhVXJScjhWRTA0WjZwc0pKS0paYXdnd2QxTWk4VFV2OEJwUVkxM1NIcWpURnpLLTZtYTl3ajJCY01BV0Myc0pVN21oTDZ6NlVuUWI3LUFDNUU1VXp2N1UyNHdxdXJ4aWo5S00wMnF0YjZRb2RKamJVb0pseHB6YXNTaEVqNjd4ejRPeGVFcXQxVy1JOHVvdFJYdlVvLUcxZDFLNU1FXzJGMUFyeXdnOWtPUG9sZVNQN2dUQk52aEljYWFndXg2azFFeDd2MWZEQUp1aVdZZ0FpZ0ZDWURkSmxGSGNpcnpiQWZGeS14a3JmQWExek0yVHhvLXR1SjJsMkh6SzVjdmlVN2s3SkhWaEMyV1NRc0xQUnFiZWpuOFVaWVdwWkNv?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMiuANBVV95cUxPQU9ibjZVTHF3ZTRKdlM1c3FiOWlkRUJQMzFod01panBHV0Rfc2V4QVBKaGl1YmVvWUJPM3hRUFdCWFR5VGdWRWZBSW1pMVRGV1NHbFRtYjRaM09UX2p1OXRDUlM0Y3VnRWRuQlRWeGhGMjVTYUtVd0x5OEk5cUpZUjFKSGFMNFQxbktLYmNTWDBiajRrWnhvaDEyYTNHVTNHQXlGWTJWd1lSUnNQNmF4MXhReTRUMWJXdjVCcDJST3R6THF5ZHFyX2trNEI0bVB5UjhyMnpfS3hpUHVuQkJrYVF6TUlGN0preUpNdGxyeFhQT2FFQXQ5TEhPMXAtM0VFS19ERjY0N0tKajBKUXk3eVRPdmhnWXFXeFJPZ3A0LXpVU1pLb2l2T0hpdVpuMFpMSV9IM1A2Y3NZcllEWFg2Q0JqcnoyNXptMWNqX0pSOE5jYks3UllZbUtmYkp0bkE1Wk5DdjB3UzdxdUhZT1dzb3BuT3RCTGI0MUNiOGNoeFJ6WmNoRXJBMWNjamszelA5cEtfdkxoajhFYTExOTEya0k4QmxOVHF6ZmRzU0JHR19kdEFPZGExSg?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                【田馥甄看到了！網友Threads發文「她上廁所滑到」哽咽落淚：只有1個讚】
+（#大表哥）
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMiuANBVV95cUxPQU9ibjZVTHF3ZTRKdlM1c3FiOWlkRUJQMzFod01panBHV0Rfc2V4QVBKaGl1YmVvWUJPM3hRUFdCWFR5VGdWRWZBSW1pMVRGV1NHbFRtYjRaM09UX2p1OXRDUlM0Y3VnRWRuQlRWeGhGMjVTYUtVd0x5OEk5cUpZUjFKSGFMNFQxbktLYmNTWDBiajRrWnhvaDEyYTNHVTNHQXlGWTJWd1lSUnNQNmF4MXhReTRUMWJXdjVCcDJST3R6THF5ZHFyX2trNEI0bVB5UjhyMnpfS3hpUHVuQkJrYVF6TUlGN0preUpNdGxyeFhQT2FFQXQ5TEhPMXAtM0VFS19ERjY0N0tKajBKUXk3eVRPdmhnWXFXeFJPZ3A0LXpVU1pLb2l2T0hpdVpuMFpMSV9IM1A2Y3NZcllEWFg2Q0JqcnoyNXptMWNqX0pSOE5jYks3UllZbUtmYkp0bkE1Wk5DdjB3UzdxdUhZT1dzb3BuT3RCTGI0MUNiOGNoeFJ6WmNoRXJBMWNjamszelA5cEtfdkxoajhFYTExOTEya0k4QmxOVHF6ZmRzU0JHR19kdEFPZGExSg?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE5JUlF6SlFtc3dKMXQ0VWNnM1Y4MkNGYmNhUWRpRUhzaHVEaFItRFZpQlh0QzRCT1RBaWxtd183eFNlbmp2QURxVmE4cGNlZ0JwZU5NNy1FLVpYa0U?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                「台版富士山」現身台南？1絕美山景吸66萬瀏覽 60年在地人驚呼首見...掀解謎潮
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE5JUlF6SlFtc3dKMXQ0VWNnM1Y4MkNGYmNhUWRpRUhzaHVEaFItRFZpQlh0QzRCT1RBaWxtd183eFNlbmp2QURxVmE4cGNlZ0JwZU5NNy1FLVpYa0U?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE5SWHg0c25sdFF5S2VRTlR3b0J3SnhCTTdXajI0VFdPdHVuTkhjYV9FSFJMWWRZTnVQWUFCT0FxbXlBSEpINVI2YmhwMUlJZFNi?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                小被被撐過1000天！Threads官方親回留言「這4字」 網友朝聖驚呼太猛 | 社群中心 | 風生活
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE5SWHg0c25sdFF5S2VRTlR3b0J3SnhCTTdXajI0VFdPdHVuTkhjYV9FSFJMWWRZTnVQWUFCT0FxbXlBSEpINVI2YmhwMUlJZFNi?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE5ORFZZaUV5N0t1eHYxbWsyUHRxNUJZZ2wyNEVTQjlOUXE1QW43X2dLV2JBTXVlR0N4VnF2QUNubldzdTduaVBVNFU5eHJWcW9aZG4yX056c0lDc3V3QkHSAUtBVV95cUxNM2F2Q1ZoVFB6SUtsdjFNQVZfaFp3MUd6cXZBeGlZTW9nR1NYMUQ4ZzNXa1dvaC1NSE1RQlIxZjVLYVFLeTRuNzdWaGc?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                「屋簷小被被」撐破千天！200萬網友看傻　Threads官方驚喜回應
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE5ORFZZaUV5N0t1eHYxbWsyUHRxNUJZZ2wyNEVTQjlOUXE1QW43X2dLV2JBTXVlR0N4VnF2QUNubldzdTduaVBVNFU5eHJWcW9aZG4yX056c0lDc3V3QkHSAUtBVV95cUxNM2F2Q1ZoVFB6SUtsdjFNQVZfaFp3MUd6cXZBeGlZTW9nR1NYMUQ4ZzNXa1dvaC1NSE1RQlIxZjVLYVFLeTRuNzdWaGc?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
+        <div class="list-item thread-card">
+            <div class="thread-user-row">
+                <span class="thread-logo">🧵</span>
+                <strong class="user-handle">@脆熱門時事</strong>
+            </div>
+            <a href="https://news.google.com/rss/articles/CBMipgFBVV95cUxNbjVCNXAydFFoQTBQaC1kTnl3dml2d01uYlZHTTlscHkyZjAwQ204UWFieTJEWnMtdklCR0RQa3hWbGlVX2FjR3p5Z0RCTWFEVndONnZCaUMtSnN2OW5udVVXRW9zalI1U3ZVWlFIUjdhaHRXdXF3MlFYa0lFcldkQTREM05MSXZXdnBOV1g3am85bG55U0swZnZqN2NQdmlKRVdYTHh3?oc=5" target="_blank" rel="noopener noreferrer" class="main-link thread-text">
+                Threads 爆紅的屋簷小被被撐過 1000 天！連脆官方都發文祝賀
+            </a>
+            <div class="meta-row thread-stats">
+                <span class="stat-pill">🔥 HOT</span>
+                <span class="stat-pill">焦點</span>
+                <a href="https://news.google.com/rss/articles/CBMipgFBVV95cUxNbjVCNXAydFFoQTBQaC1kTnl3dml2d01uYlZHTTlscHkyZjAwQ204UWFieTJEWnMtdklCR0RQa3hWbGlVX2FjR3p5Z0RCTWFEVndONnZCaUMtSnN2OW5udVVXRW9zalI1U3ZVWlFIUjdhaHRXdXF3MlFYa0lFcldkQTREM05MSXZXdnBOV1g3am85bG55U0swZnZqN2NQdmlKRVdYTHh3?oc=5" target="_blank" rel="noopener noreferrer" class="open-link">前往脆看討論 ↗</a>
+            </div>
+        </div>
+        
                 </section>
             </div>
         </div>
