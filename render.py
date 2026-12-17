@@ -131,7 +131,7 @@ def _page(title: str, body: str, active: str, updated: dt.datetime, script: str 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><style>{CSS}</style></head>
 <body>{_top(active, updated)}<div class="wrap">{body}
-<div class="foot">資料來源：Google Trends、Google 新聞、Threads、PTT。每日 07:00／12:00／18:00 自動更新。<br>
+<div class="foot">資料來源：Google Trends、Google 新聞、Threads、PTT。每日 07:30／10:00／12:30／15:30／18:30／22:00 自動更新。<br>
 「需留意」是依關鍵字（如爭議、陳情、違法、過勞）自動標示，僅供初步篩選，請以原文判讀。</div>
 </div>{script}</body></html>"""
 

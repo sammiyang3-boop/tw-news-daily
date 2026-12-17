@@ -26,7 +26,7 @@ SEEN_FILE = os.path.join(DATA_DIR, "seen.json")
 # ---------------- 可調整的設定 ----------------
 NEWS_DAYS = 2                 # 勞動部新聞只抓最近幾天
 NEWS_PER_KEYWORD = 30         # 每個關鍵字最多取幾則新聞
-PTT_BOARDS = ["Salary", "Gossiping", "Tech_Job"]   # 薪水版、八卦版、科技業版
+PTT_BOARDS = ["Salary", "Gossiping", "Tech_Job", "job"]   # 薪水版、八卦版、科技業版、求職版
 PTT_DAYS = 7                  # PTT 只留最近幾天的文章
 THREADS_DAYS = 7              # Threads 只留最近幾天的貼文（搜尋結果常混入一兩年前的熱門舊文）
 HOT_THREADS_QUERIES = ["台灣 推薦", "爆紅 傻眼", "網友 討論"]
@@ -57,7 +57,7 @@ def build_hot() -> dict:
     merged: dict[str, dict] = {}
     statuses = []
     for q in HOT_THREADS_QUERIES:
-        posts, st = S.search_threads(q)
+        posts, st = S.search_threads(q, variants=("base", "recent"))
         statuses.append(f"{q}：{st}")
         for p in posts:
             merged.setdefault(p["code"], p)
@@ -151,6 +151,8 @@ def build_labor() -> dict:
             if S.is_blocked(it["title"], blocklist):
                 continue
             hit = S.match_keywords(it["title"], keywords)
+            if kw["strict"] and kw not in hit:
+                continue  # 組合關鍵字：標題沒同時出現兩組條件就不收
             kws = hit if kw in hit else [kw] + hit
             _add(items, {
                 "id": _id("news", S.norm_title(it["title"])),
@@ -163,10 +165,12 @@ def build_labor() -> dict:
 
     # 2) Threads：只搜重點詞，內文必須真的命中關鍵字
     t_count, t_status = 0, []
-    for kw in primary:
-        posts, st = S.search_threads(kw["label"])
+    t_queries = list(dict.fromkeys(q for kw in primary for q in S.seeds(kw)))
+    print(f"[Threads] 搜尋 {len(t_queries)} 個詞：{'、'.join(t_queries)}")
+    for q in t_queries:
+        posts, st = S.search_threads(q)
         if st != "ok":
-            t_status.append(f"{kw['label']}：{st}")
+            t_status.append(f"{q}：{st}")
         for p in posts:
             if not p["time"] or (now - p["time"]).days > THREADS_DAYS:
                 continue
@@ -192,13 +196,13 @@ def build_labor() -> dict:
 
     # 3) PTT：重點詞 × 看板，標題必須命中關鍵字
     p_fail = 0
-    for kw in primary:
+    for q in t_queries:
         for board in PTT_BOARDS:
             try:
-                res = S.search_ptt(board, kw["label"])
+                res = S.search_ptt(board, q)
             except Exception as e:  # noqa: BLE001
                 p_fail += 1
-                print(f"[PTT] {board}/{kw['label']} 失敗 {e}")
+                print(f"[PTT] {board}/{q} 失敗 {e}")
                 continue
             for a in res:
                 t = a["time"] or _ptt_date(a["date"])
@@ -216,7 +220,7 @@ def build_labor() -> dict:
                     "metric": f"推 {a['push']}", "heat": a["push_n"],
                 }, hit)
             _pause(0.8, 1.5)
-    total_ptt = len(primary) * len(PTT_BOARDS)
+    total_ptt = len(t_queries) * len(PTT_BOARDS)
     status["PTT"] = "ok" if not p_fail else f"{total_ptt - p_fail} 成功／{p_fail} 失敗"
 
     # 標記：需留意、桃竹苗、新出現

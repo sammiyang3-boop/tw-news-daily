@@ -72,10 +72,17 @@ def parse_rss_date(s: str) -> dt.datetime | None:
 
 
 # ------------------------------------------------------------------
-# 關鍵字設定（格式與 threads-ai-radar 相同，多了 * 重點詞）
+# 關鍵字設定
+#   空格 = 而且（AND）　/ = 或（OR）　| = 另一種整組寫法（OR）
+#   例：就服站/就業中心 推薦/評價  → (就服站 或 就業中心) 而且 (推薦 或 評價)
+#   「名稱 = 規則」可自訂網頁上顯示的名稱
 # ------------------------------------------------------------------
+def _parse_alt(alt: str) -> list[list[str]]:
+    """'就服站/就業中心 推薦/評價' → [['就服站','就業中心'], ['推薦','評價']]"""
+    return [[o for o in tok.split("/") if o] for tok in alt.split() if tok.strip("/")]
+
+
 def load_keywords(path: str) -> list[dict]:
-    """回傳 [{group, alts:[...], primary:bool}]"""
     items, group = [], "未分組"
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -87,11 +94,41 @@ def load_keywords(path: str) -> list[dict]:
                 continue
             primary = line.startswith("*")
             line = line.lstrip("*").strip()
-            alts = [a.strip() for a in line.split("|") if a.strip()]
-            if alts:
-                items.append({"group": group, "alts": alts, "primary": primary,
-                              "label": alts[0]})
+            label = None
+            if "=" in line:
+                label, line = (x.strip() for x in line.split("=", 1))
+            alts = [_parse_alt(a) for a in line.split("|") if a.strip()]
+            alts = [a for a in alts if a]
+            if not alts:
+                continue
+            items.append({
+                "group": group, "primary": primary, "alts": alts,
+                "label": label or " ".join(t[0] for t in alts[0]),
+                # 有「而且」條件的關鍵字，新聞標題也必須同時符合，避免撈到內文順帶一提的報導
+                "strict": any(len(a) > 1 for a in alts),
+            })
     return items
+
+
+def seeds(kw: dict, limit: int = 3) -> list[str]:
+    """Threads / PTT 不支援複雜查詢，改用每組寫法「第一段」的前幾個詞去搜，
+    抓回來後再用完整規則過濾。已被較短詞涵蓋的（勞動部長 ⊃ 勞動部）略過。"""
+    out = []
+    for alt in kw["alts"]:
+        for o in alt[0]:
+            if not any(x in o for x in out):
+                out.append(o)
+    return out[:limit]
+
+
+def google_query(kw: dict) -> str:
+    def tok(opts):
+        q = [f'"{o}"' for o in opts]
+        return q[0] if len(q) == 1 else "(" + " OR ".join(q) + ")"
+    parts = [" ".join(tok(t) for t in alt) for alt in kw["alts"]]
+    if len(parts) == 1:
+        return parts[0]
+    return " OR ".join(f"({p})" if " " in p else p for p in parts)
 
 
 def load_list(path: str) -> list[str]:
@@ -109,13 +146,8 @@ def _pat(token: str) -> re.Pattern:
     return re.compile(re.escape(token), re.I)
 
 
-def alt_hit(alt: str, text: str) -> bool:
-    toks = alt.split()
-    if _pat(alt).search(text):
-        return True
-    if len(toks) > 1 and all(_pat(t).search(text) for t in toks):
-        return True
-    return False
+def alt_hit(alt: list[list[str]], text: str) -> bool:
+    return all(any(_pat(o).search(text) for o in opts) for opts in alt)
 
 
 def match_keywords(text: str, keywords: list[dict]) -> list[dict]:
@@ -220,10 +252,7 @@ def fetch_google_news_top(limit: int = 12) -> tuple[list[dict], str]:
 
 
 def search_google_news(kw: dict, days: int = 2) -> list[dict]:
-    """用同義詞 OR 組成查詢，只取最近 N 天。"""
-    # 有空格的寫法（如「新竹 缺工」）代表兩個詞都要出現，用括號；單詞用引號精確比對
-    parts = [f"({a})" if " " in a else f'"{a}"' for a in kw["alts"]]
-    q = " OR ".join(parts) + f" when:{days}d"
+    q = google_query(kw) + f" when:{days}d"
     url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(q)
            + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant")
     return _parse_news_rss(http_get(url))
@@ -301,7 +330,7 @@ def viral_score(p: dict) -> float:
     return round(raw, 3)
 
 
-def search_threads(query: str, variants=("base", "recent")) -> tuple[list[dict], str]:
+def search_threads(query: str, variants=("recent",)) -> tuple[list[dict], str]:
     """回傳 (貼文, 狀態)。狀態用來在網頁上告訴你是不是被擋了。"""
     merged: dict[str, dict] = {}
     status = []
