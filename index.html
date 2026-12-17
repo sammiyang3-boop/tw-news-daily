@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>即時熱門新聞與趨勢儀表板</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --accent: #ef4444;
+            --border: #e2e8f0;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #0b0f19;
+                --card-bg: #1e293b;
+                --text-main: #f1f5f9;
+                --text-muted: #94a3b8;
+                --primary: #3b82f6;
+                --accent: #f87171;
+                --border: #334155;
+            }
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 1.5rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        h1 { font-size: 1.8rem; font-weight: 800; }
+        .updated-at { color: var(--text-muted); font-size: 0.9rem; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 850px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .rank-badge {
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        .trend-title { font-size: 1.1rem; font-weight: 700; }
+        .traffic-pill {
+            margin-left: auto;
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .news-item {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .news-item a, .headline-link {
+            color: var(--text-main);
+            text-decoration: none;
+        }
+        .news-item a:hover, .headline-link:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        .source-tag, .media-tag {
+            background: var(--border);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .news-list-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem;
+        }
+        .meta-info {
+            margin-top: 0.4rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>🇹🇼 台灣即時熱門新聞與議題儀表板</h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">自動整合 Google 搜尋趨勢與台灣重大要聞</p>
+            </div>
+            <div class="updated-at">最後更新時間：<strong>2026-12-17 16:16:44</strong> (UTC+8)</div>
+        </header>
+
+        <div class="grid">
+            <section>
+                <div class="section-title">🔥 台灣熱門搜尋話題榜</div>
+                
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#1</span>
+                <span class="trend-title">趙建銘</span>
+                <span class="traffic-pill">🔥 500+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">暫無關聯新聞摘要</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#2</span>
+                <span class="trend-title">日經平均指數</span>
+                <span class="traffic-pill">🔥 200+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                
+            <div class="news-item">
+                <a href="https://ec.ltn.com.tw/article/breakingnews/5675201" target="_blank" rel="noopener noreferrer">📌 亞股滿血復火！日經收漲1732點 韓股一度飆逾3％</a>
+                <span class="source-tag">自由財經</span>
+            </div>
+            
+            <div class="news-item">
+                <a href="https://money.udn.com/money/story/5599/9946364" target="_blank" rel="noopener noreferrer">📌 市場對AI領域恢復樂觀態度　日股收漲</a>
+                <span class="source-tag">經濟日報</span>
+            </div>
+            
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#3</span>
+                <span class="trend-title">請告訴我賴清德在國防大學演說時遭學員笑聲打斷,以及他點名校長唐華重視軍紀但要求不處罰的最新消息。</span>
+                <span class="traffic-pill">🔥 5000+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                
+            <div class="news-item">
+                <a href="https://tw.news.yahoo.com/%E4%B8%89%E8%BB%8D%E7%B5%B1%E5%B8%A5%E9%9D%A2%E5%89%8D%E5%AC%89%E7%AC%91%E9%82%84%E5%90%A6%E8%AA%8D-%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%95%B6%E5%A0%B4%E5%9A%B4%E8%82%85%E9%BB%9E%E5%90%8D%E5%94%90%E8%8F%AF%E4%B8%8A%E5%B0%87-%E9%9B%A2%E9%96%8B%E5%89%8D%E5%8D%BB%E8%AB%8B%E6%A0%A1%E9%95%B7%E4%B8%8D%E8%A6%81%E8%99%95%E7%BD%B0%E5%AD%B8%E5%93%A1-%E5%BC%B7%E8%AA%BF%E8%BB%8D%E7%B4%80%E8%88%87%E8%AA%A0%E4%BF%A1-064628123.html" target="_blank" rel="noopener noreferrer">📌 三軍統帥面前嬉笑還否認，賴清德當場嚴肅點名唐華上將，離開前卻請校長不要處罰學員，強調軍紀與誠信</a>
+                <span class="source-tag">Yahoo新聞</span>
+            </div>
+            
+            <div class="news-item">
+                <a href="https://udn.com/news/story/10930/9946265" target="_blank" rel="noopener noreferrer">📌 賴總統國防大學演說…2學員台下訕笑遭點名訓斥府：高度重視軍紀| 軍事 | 要聞</a>
+                <span class="source-tag">UDN</span>
+            </div>
+            
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#4</span>
+                <span class="trend-title">美光科技</span>
+                <span class="traffic-pill">🔥 500+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                
+            <div class="news-item">
+                <a href="https://tw.stock.yahoo.com/news/%E8%A8%98%E6%86%B6%E9%AB%94%E4%BE%9B%E6%87%89%E5%90%83%E7%B7%8A-%E8%98%8B%E6%9E%9C%E7%A0%B885%E5%84%84%E7%BE%8E%E5%85%83%E8%88%87%E7%BE%8E%E5%85%89%E5%90%88%E4%BD%9C-%E8%87%AA%E7%A0%945g%E6%95%B8%E6%93%9A%E6%A9%9F-2028%E5%B9%B4%E5%95%9F%E5%8B%95%E9%87%8F%E7%94%A2-074000858.html" target="_blank" rel="noopener noreferrer">📌 記憶體供應吃緊！蘋果砸85億美元與美光合作 「自研5G數據機」2028年啟動量產</a>
+                <span class="source-tag">Yahoo股市</span>
+            </div>
+            
+            <div class="news-item">
+                <a href="https://stock.ltn.com.tw/article/shyxtrgbfsqe" target="_blank" rel="noopener noreferrer">📌 美光攜手蘋果簽85億美元協議 擴產搶攻LPDDR5X商機</a>
+                <span class="source-tag">自由時報</span>
+            </div>
+            
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#5</span>
+                <span class="trend-title">1519</span>
+                <span class="traffic-pill">🔥 200+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">暫無關聯新聞摘要</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#6</span>
+                <span class="trend-title">2368</span>
+                <span class="traffic-pill">🔥 100+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">暫無關聯新聞摘要</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#7</span>
+                <span class="trend-title">3653</span>
+                <span class="traffic-pill">🔥 200+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">暫無關聯新聞摘要</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#8</span>
+                <span class="trend-title">茲卡病毒</span>
+                <span class="traffic-pill">🔥 2000+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                
+            <div class="news-item">
+                <a href="https://udn.com/news/story/7266/9946235" target="_blank" rel="noopener noreferrer">📌 國內出現首例本土茲卡病毒！台中6旬男全身痠痛、發燒 3度就醫才確診</a>
+                <span class="source-tag">UDN</span>
+            </div>
+            
+            <div class="news-item">
+                <a href="https://health.ltn.com.tw/article/breakingnews/5675688" target="_blank" rel="noopener noreferrer">📌 國內出現首例本土茲卡病毒感染確定病例 三度就醫確認 住院治療中</a>
+                <span class="source-tag">自由健康網</span>
+            </div>
+            
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#9</span>
+                <span class="trend-title">豬哥亮</span>
+                <span class="traffic-pill">🔥 200+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                
+            <div class="news-item">
+                <a href="https://ent.ltn.com.tw/news/breakingnews/5675700" target="_blank" rel="noopener noreferrer">📌 翁立友「豬哥亮上身」！招牌口頭禪釣出康康神模仿</a>
+                <span class="source-tag">自由娛樂</span>
+            </div>
+            
+            <div class="news-item">
+                <a href="https://www.juksy.com/article/158532" target="_blank" rel="noopener noreferrer">📌 翁立友首當評審自嘲像當皇帝！康康模仿豬哥亮招牌口頭禪！</a>
+                <span class="source-tag">JUKSY 街星</span>
+            </div>
+            
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="rank-badge">#10</span>
+                <span class="trend-title">3026</span>
+                <span class="traffic-pill">🔥 500+ 搜尋</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">暫無關聯新聞摘要</p>
+            </div>
+        </div>
+        
+            </section>
+            <section>
+                <div class="section-title">📰 即時重大焦點新聞</div>
+                
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTFBTdDVFT2VXSmhNYzNnd1ppUE5aWGZQZzJlc2h0aFl5b1VaelM2WkRwX2xCVDZfUUlJVWloejl1bWgyUlR6bklZX2FIZ053MFc0MUE?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">賴總統國防大學演說…2學員台下訕笑遭點名訓斥府：高度重視軍紀| 軍事 | 要聞</a>
+            <div class="meta-info">
+                <span class="media-tag">UDN</span>
+                <span class="time-tag">Thu, 17 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTE5FUmNMUHpiTktZRzE2cUxMM2JjRzBLN1FiNTlERDNIemdLWUctdklnelBEOHZzclFOWmJwZmJ5QWhEcVFhV0JKTdIBTEFVX3lxTE5STUFzcDRrcVQwWVZsTXVPNDJMSE85QUx4d0Etc2FTM0R0X1YzNm5nUG1nclZRRjlWQm9kaTEwME9vaVZqTXpkMUVwME4?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">鄭麗文、盧秀燕密會近1小時！學者點出2028關鍵　預言：檯面下波濤洶湧</a>
+            <div class="meta-info">
+                <span class="media-tag">三立新聞</span>
+                <span class="time-tag">Thu, 17 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE53aXJwRXdUaGZUR1pUNVdRd2pMRUd5WF91dnFCQjl3U2VLUU1jaGl6Zndna0VweWdYX2JmRS1tWVZvMnU5dzgyVGZkajVhcTJXZ1QxWUlDbTZWWDJ4U0pQd1dqWDA2cVBQbkHSAW9BVV95cUxNMnN3WEVHVm1aNnozdEwzVFBzaEtDRGEyYmxFMUk3Q2FvOHExUEdLMDVDYmx4SHViZUZCbldSUGhlZlpkWlhJZzc2MW54c0lIMjJKNkJ3a1ZKU0VYSDROcElOdnJpdjZXLXBiUVFLLXc?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">陳亭妃小內閣教育局長 特教博士林志政出任</a>
+            <div class="meta-info">
+                <span class="media-tag">自由時報</span>
+                <span class="time-tag">Wed, 16 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTFBfeXFUblVmUHk4Q0RWT1paYThQYnc4RTFhUnVoMXVFNnlNekJjX0twcmpQdmpWY3I1elQ0ZDI5MV9oX05ya0I3R1lFSXQtWDhsTThtY2RDRGtaYmNvMjhN?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">黃國昌證實與盧秀燕見面歡迎管中閔加入民眾黨| 政治</a>
+            <div class="meta-info">
+                <span class="media-tag">中央社 CNA</span>
+                <span class="time-tag">Wed, 16 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE91WGNjRUYySkhGXzlsWmtyaHlJeVVZc29TWGdOR2dDQkkwVUpQLTAyVGthZXI5ZTVlWGFob29LcTNyOU9pOUNfZGNYSDJuT0VmRlA3NmY5NDUtMzQ?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">憤怒片／網購族心痛...包裹當棒球投？全家物流「暴力拋摔」全被拍 萬人看傻怒轟：爛透了</a>
+            <div class="meta-info">
+                <span class="media-tag">鏡週刊Mirror Media</span>
+                <span class="time-tag">Wed, 16 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTFBnTW9ZTWlGX1ltQ3d4M1Y3NlBLNEQ5dXN2V0U3cXFKZWgwZ24yUHVtSmlsTUFHMjdCOFlHM1d5ZjVnQ3dFODZOcHNHMUFLcm5h?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">全國普發一萬來了！行政院宣布最快入帳時間「郵局ATM領現時程曝」，5地區加碼最高多領10000元</a>
+            <div class="meta-info">
+                <span class="media-tag">風傳媒</span>
+                <span class="time-tag">Thu, 17 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTFAxVGVXU1pvdHdlc3hTZkNVVndkTkoyQTRuVmN6UVR1SlhfNUJ2TFVkWHFnSVVyU0VVVVcyblhsNkdFMUc0UXFzbkZiTEhKc0Rp0gFWQVVfeXFMTnBmd1dqcEtsTjFHLWVZNFIwNWtibkJwM1dWSlFkUEY5QnJxSkY2WldFeVRzS0ZFZ0hSTGpvUkdWYVBnYnBvQW1JOVlaNmRrb09tZ19ScWc?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">馬德案誰審？法務部長嗆司法院秘書長「不要插嘴」 反挨批「你說謊」</a>
+            <div class="meta-info">
+                <span class="media-tag">UDN</span>
+                <span class="time-tag">Thu, 17 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE0wMkFXc2luUUlrUWZfZGdTc2JrSXV2V0Q2Zi1WdEt6cVJmZUtyZksxZnoyajBHM01hODExbTVvc281NGNpTGh4MDM3cTJuM2tXaWJwSGhYRFdLaDFOZnc?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">川習四會川普和中國對台灣、晶片議題說法截然不同| 兩岸</a>
+            <div class="meta-info">
+                <span class="media-tag">中央社 CNA</span>
+                <span class="time-tag">Thu, 17 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMipgNBVV95cUxQSWxJUjA3T1JGM3QyYWNQU2ZMZnh2N1VSSW9xRktQYm1LZGVvdk9xbmkwd0RCWEhRLU5aaXpmSUhMYm5NNXZQUlZwaFhqb1QtOGhkSmp2SlJKVVpGOUo4cVFwR2Ytc29FbmVZbkNxbVk5dnU1UEZtN2xpSExKbDVmUVE1RDkzbnhYSFRKLWQ1eHhlX1RIbzBad2xIY3lEb2JJMEFzN0RzMW9FTlJPMnRTTEhpcEhmMG9NaUd3YjRfcllhYlppNGl2ZGtxNzlGMW9NNlZDQkx3REFiTVZXdlVidUpwZUhZM0pjSV9hRHBDZ3JvZnVueWNnWGw2N1BBZmpNM08yeWd6UzhjUFhfbXd2SUplRGJlVVU3dGtDaDB6MWZxSWdITmRQWnBqRnRLcFBTbkVJeUhKeWFDci1LVjg0X09GLVdCQUxmSDJGSkpqY3FDMUhIWU9TcFhZTWdKR2ZnbTUtUXUzN3I4Z0x0OGlUOUJxaU9GOVhibHUtRnVIQTVQNzR0SllsYmc3aE9Fay10eHVYUGZxQXZsWGVvLVMwVjFhR05uUQ?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">國民黨恐迎來半年黑暗期 羅智強：政黨輪替將是所有分歧的公約數</a>
+            <div class="meta-info">
+                <span class="media-tag">Yahoo新聞</span>
+                <span class="time-tag">Thu, 17 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiakFVX3lxTFBwRUxNMWYtSF9WUS1pcWl2M1hJLWg5Mmozb1pGR3pmVnNCaEEyNTlXWE1Fcm42TTZHOUNlOFJvVHR4bVgyVm1DeW11NEo3UXFhVnY1NzBWTDczd3dhRFdoVGNfN1VNQ2pqOWfSAW9BVV95cUxNSlNjNTc0aGtuS2JuZ2VXd2RHUkZPRTd0dDBSbUl5c1RzZUllSUx5eV9SZjJ2dEdxQWhQQnc2eUVaT0NVb2pXSEtMNE5YRTMzczMtc3V1cFJ2YXNiV2UxSktUN3U1MkVBTHo4YUp1cnc?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">汪志冰涉貪收押！黃帝穎揭搜證嚴謹連過兩關：政治口水大可不必</a>
+            <div class="meta-info">
+                <span class="media-tag">自由時報</span>
+                <span class="time-tag">Wed, 16 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMivwNBVV95cUxPb1dMUzB5Q0RNS1RTQmc3bUl6TXY0czZBOG1Fc2hPNnVzY1JQX2xUeW42eU8tSXM4b2pkVzNiSUx6dm91ek4zMzNyaG1uWDVNdnVJZ1NVUkc0by1ERUN2RWJ3T2FBU1M5WEZWZ09rdy1IcGVFMjNVNU0zRktxc0F4dnZvT2FrWkNuVGRZQmNjNWpweEhmVWg2Qkl6Y0ZkOUhlRHNlT0VYdHktNjg1RDhoU1FRN0FaSm1Bci1kcmFQb1pXa1NrM1lTUlRWWFlPNURjNmhkSWI4NDlvd1FaLWRQa0liVmdGemJTQnotSHZTTl9wX1RESWdNNEdZT1IxYnA3eU5pamJ4Sl9ZMl82SjRIdjdzVVp5cWFDbkJHV2ZCLXBIOVJqZ3NDVl9aOExmOF8xYjF4T21CQ3gzWnJRWVhTY2ExU19xaUF3UElQZlpFUUFmZUkyb0tRNzJJaXFOMVJmYVZZaFl3aDUxbUZRT2kyRnVfWHF6Zm4zZGpKd1dGUmY2UlQ4YVdrampXTUVqc3czWUszZEZoMGVhWHJ5RGpRV2VtYXJORUgyT1BJSlFCOUF4R2hxWFliM3dsSThrY1k?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">華裔廚師遭毆死竟稱「也沒打多久」美饒舌歌手：我不信任何孩子生來邪惡</a>
+            <div class="meta-info">
+                <span class="media-tag">Yahoo新聞</span>
+                <span class="time-tag">Wed, 16 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE5QUENfSEtlN1VDMmxOTDE0MlJPMGpvTklMTU16cjB6NjdkWmFxR1kwVGVjc3RaQjBEaVYzREtPY3l3VXl0N3ZIN3RLRko4X1E?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">川普曝川習晚宴內幕！美願售中國非頂規晶片 習近平相當敬重黃仁勳</a>
+            <div class="meta-info">
+                <span class="media-tag">鉅亨網</span>
+                <span class="time-tag">Wed, 16 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMikwJBVV95cUxQcnNIcUtOcndEWWRleC0zRWtOOUNwdnZZdmRfVGJTbzl3N09sREYyOHhrWG9oX2lxd2xXelFJT1FFMXh0VmEteFE1SVRpd21iN0lWSzdfNDVFV19VVHc3UDF0T3dGREVmeDhxM3o5TEdicDV0dzJkNzRnLU5XN0xfT25NRHg1d2JDTVpTUWl3RlVOWHdTZlY1Z2dWUHh5VkJrRzl0cE1DczNIOGZka2I2SElpdUJHa0VsT2h2ZXduQmVfRTZRckhsbDFYSEFidjdXYmp1YmJpWmk4SS00azV6cTVWLXdKYjNITElpVU50X01IMXo5OW82S2prY0lrRDBGb0ZQS0N1QWxreDdrWHY5MmZkZw?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">中國甘肅5.8地震釀62死、損6千房屋 分析：已「脫貧」仍有大片土坯房、經濟發展落後</a>
+            <div class="meta-info">
+                <span class="media-tag">Yahoo新聞</span>
+                <span class="time-tag">Thu, 17 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTFBzTGlkZlJFZmNwUjhFVlVZb1pzejVRR2J5NV80am4xTTRWM2J5OU8wcDJQQUY3ZlRZR2l5RWFwWjA3X194NmNyOVhCTGdyeEZmNGRWSDhvVzU5U3Y2ejdhbG1WRExiZ9IBa0FVX3lxTE95b0NhX0JQQU12Y0dFMTVNTktaZ2FMblY5OGx0bmZsYS1oVEJ3Wm9jd09kVkFTRGxTcktzSXRaRGVkc21tbVBPMUFlRi1YRmVxeVFpVVcwenlubVNSZmFRUUpsV3FOci1wVmVj?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">川普批「受政治控制」後 挪威國會無異議拔除諾貝爾和平獎委員會主席</a>
+            <div class="meta-info">
+                <span class="media-tag">自由時報</span>
+                <span class="time-tag">Wed, 16 Dec 2026</span>
+            </div>
+        </div>
+        
+        <div class="news-list-item">
+            <a href="https://news.google.com/rss/articles/CBMiygJBVV95cUxQSVhDQndhME1CRXBlcDFYODItX1ZNUWR6N1duNm5oMEVlYTFaT3hIakQzcDNlYlhocklRLTFaYXkzbnhtWnV2WHcyRzRYVF83RDFzWXBkajduRzJibEd2cjhpTy01TEVJdW1pUlVxRVJNYmlqOV9YRmVzSi1jNUhhMlFOX3hjTWxqWmxTTFl4YTdRRm9QQXRrb05kWnl0dlBGWHl1RUdnZXZKcTIwcFk1d2I1eXFMMXBTazNfR2thT01BQmpnbEdDaDRFT2toTXhGR1pfV3JLV1BnWFhnQ054VkhxVGprTFNDdm95ZEJkTFpHcEFJTmVfWVBNR0dBOHpFV05fd2JHZWVKeTFuYmdQNEx1LXFkMGNQQ2Q5ODRFbnBHVGZaWHdZSnlPbWRwQ1dvYnNIY3N5eXBnSzlmdVdMbW5IZmZjMFpOS2c?oc=5" target="_blank" rel="noopener noreferrer" class="headline-link">費半狂飆近6%，台積電ADR大漲逾5%，台指期夜盤勁揚逾2%</a>
+            <div class="meta-info">
+                <span class="media-tag">Yahoo股市</span>
+                <span class="time-tag">Wed, 16 Dec 2026</span>
+            </div>
+        </div>
+        
+            </section>
+        </div>
+    </div>
+</body>
+</html>
